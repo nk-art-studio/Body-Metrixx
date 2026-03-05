@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>BODY MATRIX — by NK</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BODY MATRIX">
+<meta name="theme-color" content="#0a0a0a">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a0a;--surface:#141414;--surface2:#1c1c1c;--surface3:#242424;
+  --border:#2a2a2a;--accent:#d4ff00;--accent-dim:rgba(212,255,0,.1);
+  --red:#ff3d3d;--cyan:#00e5ff;--orange:#ff7a00;--purple:#a855f7;
+  --text:#f0f0f0;--text-dim:#888;--text-muted:#444;
+  --radius:14px;--nav:64px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;max-width:480px;margin:0 auto;position:relative;}
+::-webkit-scrollbar{width:0;}
+input,button,select,textarea{font-family:'DM Sans',sans-serif;}
+img{display:block;}
+
+/* ── PAGES ── */
+.page{position:absolute;inset:0;background:var(--bg);overflow-y:auto;padding-bottom:var(--nav);display:none;flex-direction:column;}
+.page.active{display:flex;}
+.page-noscroll{overflow:hidden;}
+
+/* ── AUTH ── */
+#page-auth{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:0;overflow-y:auto;}
+.auth-inner{width:100%;max-width:440px;padding:48px 24px 40px;display:flex;flex-direction:column;align-items:center;}
+.auth-logo{font-family:'Bebas Neue',sans-serif;font-size:4rem;letter-spacing:6px;color:var(--accent);margin-bottom:4px;}
+.auth-logo span{color:#fff;}
+.auth-tagline{font-size:.8rem;text-transform:uppercase;letter-spacing:3px;color:var(--text-dim);margin-bottom:40px;}
+.auth-tabs{display:flex;background:var(--surface);border-radius:10px;padding:4px;width:100%;margin-bottom:28px;}
+.auth-tab{flex:1;padding:10px;border:none;background:none;color:var(--text-dim);border-radius:8px;cursor:pointer;font-size:.88rem;font-weight:500;transition:all .2s;}
+.auth-tab.active{background:var(--accent);color:#000;font-weight:700;}
+.auth-form{width:100%;display:flex;flex-direction:column;gap:14px;}
+.input-group{display:flex;flex-direction:column;gap:6px;}
+.input-group label{font-size:.75rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-dim);}
+.input-field{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px;color:var(--text);font-size:.95rem;outline:none;transition:border-color .2s;width:100%;}
+.input-field:focus{border-color:var(--accent);}
+.input-field::placeholder{color:var(--text-muted);}
+.btn-main{background:var(--accent);color:#000;border:none;padding:15px;border-radius:10px;font-size:1rem;font-weight:700;cursor:pointer;width:100%;transition:all .2s;letter-spacing:.5px;}
+.btn-main:hover{background:#c8f000;transform:translateY(-1px);}
+.btn-main:active{transform:scale(.98);}
+.auth-footer{margin-top:16px;font-size:.78rem;color:var(--text-muted);text-align:center;}
+.auth-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(212,255,0,.06) 0%,transparent 60%);pointer-events:none;}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:480px;height:var(--nav);
+  background:rgba(14,14,14,.96);backdrop-filter:blur(20px);
+  border-top:1px solid var(--border);
+  display:none;align-items:center;justify-content:space-around;
+  z-index:100;padding-bottom:env(safe-area-inset-bottom);
+}
+.bottom-nav.visible{display:flex;}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:8px 14px;border-radius:10px;transition:all .2s;border:none;background:none;}
+.nav-icon{font-size:1.35rem;transition:transform .2s;}
+.nav-label{font-size:.58rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-muted);transition:color .2s;}
+.nav-item.active .nav-icon{transform:scale(1.15);}
+.nav-item.active .nav-label{color:var(--accent);}
+
+/* ── TOP BAR ── */
+.top-bar{
+  padding:14px 20px 10px;
+  padding-top:calc(14px + env(safe-area-inset-top));
+  display:flex;align-items:center;justify-content:space-between;
+  flex-shrink:0;
+}
+.top-bar-title{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:2px;}
+.top-bar-subtitle{font-size:.75rem;color:var(--text-dim);}
+.back-btn{background:var(--surface);border:1px solid var(--border);color:var(--text);width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1rem;flex-shrink:0;}
+.back-btn:active{transform:scale(.95);}
+
+/* ── HOME PAGE ── */
+.home-header{
+  padding:20px 20px 0;
+  padding-top:calc(20px + env(safe-area-inset-top));
+  flex-shrink:0;
+}
+.home-greeting{font-size:.82rem;color:var(--text-dim);margin-bottom:2px;}
+.home-name{font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:2px;}
+.home-name span{color:var(--accent);}
+.home-stats{display:flex;gap:10px;padding:16px 20px;flex-shrink:0;}
+.hstat-card{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px;text-align:center;}
+.hstat-val{font-family:'Space Mono',monospace;font-size:1.3rem;font-weight:700;color:var(--accent);}
+.hstat-lbl{font-size:.6rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-muted);margin-top:2px;}
+.section-title{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:2px;color:var(--text-dim);padding:0 20px 10px;flex-shrink:0;}
+.level-toggle{display:flex;gap:8px;padding:0 20px 14px;flex-shrink:0;}
+.level-btn{flex:1;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text-dim);cursor:pointer;font-size:.82rem;font-weight:600;letter-spacing:.5px;transition:all .2s;}
+.level-btn.active{background:var(--accent-dim);border-color:var(--accent);color:var(--accent);}
+.body-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 20px 16px;flex-shrink:0;}
+.body-card{border-radius:var(--radius);overflow:hidden;cursor:pointer;position:relative;aspect-ratio:1/1;border:1px solid var(--border);transition:transform .2s;}
+.body-card:active{transform:scale(.97);}
+.body-card img{width:100%;height:100%;object-fit:cover;transition:transform .3s;}
+.body-card:hover img{transform:scale(1.04);}
+.body-card-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.85) 0%,rgba(0,0,0,.2) 60%,transparent 100%);}
+.body-card-label{position:absolute;bottom:0;left:0;right:0;padding:14px 12px;}
+.body-card-name{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:2px;}
+.body-card-count{font-size:.68rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-dim);}
+.quick-section{padding:0 20px 16px;flex-shrink:0;}
+.quick-title{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:2px;color:var(--text-dim);margin-bottom:10px;}
+.today-card{background:var(--surface);border:1px solid var(--accent);border-radius:var(--radius);cursor:pointer;transition:all .2s;overflow:hidden;position:relative;}
+.today-card:active{transform:scale(.98);}
+.today-card-img{width:100%;height:140px;object-fit:cover;display:block;}
+.today-card-img-fallback{width:100%;height:140px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:3rem;}
+.today-card-body{padding:14px 16px;}
+.today-card-overlay{position:absolute;top:0;left:0;right:0;height:140px;background:linear-gradient(to bottom,rgba(0,0,0,.15),rgba(0,0,0,.55));pointer-events:none;}
+.today-card-badge{position:absolute;top:10px;right:10px;background:var(--accent);color:#000;font-size:.65rem;font-weight:700;letter-spacing:1px;padding:3px 10px;border-radius:20px;text-transform:uppercase;}
+.today-day{font-size:.72rem;text-transform:uppercase;letter-spacing:2px;color:var(--accent);}
+.today-name{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:2px;margin:4px 0;}
+.today-meta{font-size:.78rem;color:var(--text-dim);}
+.today-progress{height:4px;background:var(--border);border-radius:2px;margin-top:12px;overflow:hidden;}
+.today-progress-bar{height:100%;background:var(--accent);border-radius:2px;transition:width .3s;}
+
+/* ── SEARCH BAR ── */
+.search-wrap{padding:0 20px 14px;flex-shrink:0;}
+.search-inner{position:relative;}
+.search-inner input{
+  width:100%;background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;padding:12px 16px 12px 40px;
+  color:var(--text);font-size:.9rem;outline:none;transition:border-color .2s;
+}
+.search-inner input:focus{border-color:var(--accent);}
+.search-inner input::placeholder{color:var(--text-muted);}
+.search-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:.95rem;}
+
+/* ── EXERCISE LIST ── */
+.ex-list{display:flex;flex-direction:column;gap:10px;padding:0 20px 8px;flex-shrink:0;}
+.ex-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  overflow:hidden;cursor:pointer;display:flex;align-items:stretch;
+  transition:all .2s;position:relative;
+}
+.ex-card:active{transform:scale(.98);}
+.ex-card:hover{border-color:rgba(212,255,0,.3);}
+.ex-card-img{width:90px;height:90px;object-fit:cover;flex-shrink:0;}
+.ex-card-img-fallback{width:90px;height:90px;display:flex;align-items:center;justify-content:center;font-size:2.2rem;flex-shrink:0;}
+.ex-card-body{padding:12px;flex:1;}
+.ex-card-name{font-weight:600;font-size:.92rem;margin-bottom:5px;line-height:1.3;}
+.ex-card-tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:5px;}
+.tag{font-size:.62rem;text-transform:uppercase;letter-spacing:.8px;padding:2px 7px;border-radius:4px;font-weight:600;}
+.tag-muscle{background:rgba(0,229,255,.12);color:var(--cyan);}
+.tag-diff-b{background:rgba(76,255,145,.1);color:#4cff91;}
+.tag-diff-a{background:rgba(255,61,61,.1);color:var(--red);}
+.tag-equip{background:rgba(255,122,0,.1);color:var(--orange);}
+.ex-card-meta{font-size:.74rem;color:var(--text-dim);}
+.ex-card-arrow{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:.8rem;}
+
+/* ── EXERCISE DETAIL ── */
+.ex-hero{width:100%;height:240px;object-fit:cover;flex-shrink:0;}
+.ex-hero-fallback{height:240px;display:flex;align-items:center;justify-content:center;font-size:5rem;flex-shrink:0;}
+.video-section{padding:0 20px 16px;}
+.video-toggle{display:flex;gap:8px;margin-bottom:10px;}
+.video-tab{flex:1;padding:9px;border-radius:9px;border:1px solid var(--border);background:var(--surface);color:var(--text-dim);cursor:pointer;font-size:.78rem;font-weight:600;transition:all .2s;}
+.video-tab.active{background:var(--accent-dim);border-color:var(--accent);color:var(--accent);}
+.video-frame-wrap{position:relative;width:100%;padding-top:56.25%;border-radius:12px;overflow:hidden;background:#000;}
+.video-frame-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:none;}
+.video-thumb{position:absolute;inset:0;cursor:pointer;display:flex;align-items:center;justify-content:center;background:#000;}
+.video-thumb img{width:100%;height:100%;object-fit:cover;opacity:.7;}
+.play-btn{position:absolute;width:60px;height:60px;background:rgba(212,255,0,.9);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.5rem;box-shadow:0 4px 20px rgba(212,255,0,.3);}
+.no-video{text-align:center;padding:24px;color:var(--text-muted);font-size:.82rem;background:var(--surface);border-radius:12px;}
+.ex-detail-body{padding:20px;flex:1;}
+.ex-detail-title{font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:2px;line-height:1.1;margin-bottom:8px;}
+.ex-sets-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0;}
+.set-box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center;}
+.set-val{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;color:var(--accent);}
+.set-lbl{font-size:.62rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-dim);margin-top:2px;}
+.muscles-wrap{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0;}
+.muscle-tag{background:rgba(0,229,255,.08);border:1px solid rgba(0,229,255,.2);color:var(--cyan);padding:4px 12px;border-radius:20px;font-size:.76rem;}
+.how-title{font-family:'Space Mono',monospace;font-size:.7rem;text-transform:uppercase;letter-spacing:2px;color:var(--text-dim);margin:18px 0 12px;display:flex;align-items:center;gap:8px;}
+.how-title::after{content:'';flex:1;height:1px;background:var(--border);}
+.step-list{display:flex;flex-direction:column;gap:10px;}
+.step-item{display:flex;gap:12px;align-items:flex-start;}
+.step-num{width:26px;height:26px;border-radius:50%;background:var(--accent);color:#000;font-weight:700;font-size:.78rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.step-text{font-size:.86rem;color:var(--text-dim);line-height:1.6;}
+.tip-box{background:var(--accent-dim);border:1px solid rgba(212,255,0,.2);border-radius:10px;padding:14px;margin-top:16px;}
+.tip-box-title{font-size:.7rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--accent);margin-bottom:6px;}
+.tip-box p{font-size:.84rem;color:var(--text-dim);line-height:1.6;}
+.log-btn{width:100%;padding:15px;background:var(--accent);color:#000;border:none;border-radius:12px;font-size:1rem;font-weight:700;cursor:pointer;margin-top:20px;transition:all .2s;}
+.log-btn:active{transform:scale(.98);}
+
+/* ── 5-DAY PLAN ── */
+.plan-days{display:flex;gap:8px;padding:0 20px 16px;overflow-x:auto;flex-shrink:0;}
+.plan-days::-webkit-scrollbar{height:0;}
+.day-pill{flex-shrink:0;padding:8px 16px;border-radius:20px;border:1px solid var(--border);background:var(--surface);cursor:pointer;text-align:center;transition:all .2s;}
+.day-pill.active{background:var(--accent);border-color:var(--accent);}
+.day-pill-name{font-size:.75rem;font-weight:600;color:var(--text-dim);}
+.day-pill.active .day-pill-name{color:#000;}
+.day-pill-focus{font-size:.62rem;color:var(--text-muted);margin-top:1px;}
+.day-pill.active .day-pill-focus{color:rgba(0,0,0,.6);}
+.plan-day-header{padding:0 20px 14px;flex-shrink:0;}
+.plan-day-title{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:2px;}
+.plan-day-meta{font-size:.78rem;color:var(--text-dim);margin-top:2px;}
+.plan-ex-list{display:flex;flex-direction:column;gap:10px;padding:0 20px;flex-shrink:0;}
+.plan-ex-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;cursor:pointer;transition:all .2s;}
+.plan-ex-card:active{transform:scale(.98);}
+.plan-ex-card:hover{border-color:rgba(212,255,0,.3);}
+.plan-ex-img{width:100%;height:150px;object-fit:cover;}
+.plan-ex-img-fallback{height:150px;display:flex;align-items:center;justify-content:center;font-size:3.5rem;}
+.plan-ex-body{padding:12px 14px;}
+.plan-ex-name{font-weight:600;font-size:.95rem;margin-bottom:6px;}
+.plan-ex-row{display:flex;justify-content:space-between;align-items:center;}
+.plan-ex-sets{font-family:'Space Mono',monospace;font-size:.78rem;color:var(--accent);}
+.plan-ex-muscle{font-size:.73rem;color:var(--text-dim);}
+.plan-complete-btn{margin:16px 20px;padding:14px;background:var(--accent);color:#000;border:none;border-radius:12px;font-size:.95rem;font-weight:700;cursor:pointer;width:calc(100% - 40px);transition:all .2s;flex-shrink:0;}
+.plan-complete-btn:active{transform:scale(.98);}
+.plan-complete-btn.done{background:var(--surface2);color:var(--cyan);border:1px solid var(--cyan);}
+
+/* ── TRACKER ── */
+.tracker-header{padding:20px;padding-top:calc(20px + env(safe-area-inset-top));flex-shrink:0;}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 20px 16px;flex-shrink:0;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;}
+.stat-val{font-family:'Bebas Neue',sans-serif;font-size:2.2rem;color:var(--accent);line-height:1;}
+.stat-lbl{font-size:.65rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-dim);margin-top:4px;}
+.stat-sub{font-size:.72rem;color:var(--text-muted);margin-top:4px;}
+.streak-bar{padding:0 20px 16px;flex-shrink:0;}
+.streak-card{background:linear-gradient(135deg,rgba(212,255,0,.1),rgba(212,255,0,.03));border:1px solid rgba(212,255,0,.2);border-radius:var(--radius);padding:16px;display:flex;align-items:center;gap:14px;}
+.streak-flame{font-size:2.5rem;}
+.streak-num{font-family:'Bebas Neue',sans-serif;font-size:2.5rem;color:var(--accent);line-height:1;}
+.streak-text{font-size:.75rem;color:var(--text-dim);}
+.log-section{padding:0 20px;flex-shrink:0;}
+.log-title{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:2px;color:var(--text-dim);margin-bottom:10px;}
+.log-item{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;}
+.log-item-icon{width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;}
+.log-item-name{font-weight:600;font-size:.88rem;}
+.log-item-meta{font-size:.72rem;color:var(--text-dim);margin-top:2px;}
+.log-item-right{margin-left:auto;text-align:right;}
+.log-item-date{font-size:.7rem;color:var(--text-muted);}
+.log-item-badge{font-size:.65rem;background:rgba(0,229,255,.1);color:var(--cyan);padding:2px 8px;border-radius:10px;margin-top:3px;}
+.log-del{background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:.8rem;padding:4px;}
+.empty-log{text-align:center;padding:40px 20px;color:var(--text-muted);}
+.empty-log-icon{font-size:3rem;margin-bottom:12px;}
+.empty-log p{font-size:.85rem;line-height:1.6;}
+.week-chart{padding:0 20px 16px;flex-shrink:0;}
+.week-bars{display:flex;gap:6px;align-items:flex-end;height:70px;margin-top:8px;}
+.week-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.week-bar{width:100%;border-radius:4px 4px 0 0;background:var(--border);transition:height .3s;}
+.week-bar.filled{background:var(--accent);}
+.week-day-lbl{font-size:.58rem;color:var(--text-muted);}
+
+/* ── AI TRAINER ── */
+.ai-header{padding:20px;padding-top:calc(20px + env(safe-area-inset-top));flex-shrink:0;border-bottom:1px solid var(--border);}
+.ai-title-row{display:flex;align-items:center;gap:12px;}
+.ai-avatar{width:44px;height:44px;background:var(--accent);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;}
+.ai-name{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:2px;}
+.ai-status{font-size:.72rem;color:var(--cyan);}
+.ai-messages{flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:12px;}
+.msg{max-width:85%;animation:fadeUp .2s ease;}
+.msg-ai{align-self:flex-start;}
+.msg-user{align-self:flex-end;}
+.msg-bubble{padding:12px 14px;border-radius:14px;font-size:.88rem;line-height:1.6;}
+.msg-ai .msg-bubble{background:var(--surface2);border:1px solid var(--border);border-radius:14px 14px 14px 4px;color:var(--text);}
+.msg-user .msg-bubble{background:var(--accent);color:#000;border-radius:14px 14px 4px 14px;font-weight:500;}
+.msg-time{font-size:.62rem;color:var(--text-muted);margin-top:4px;padding:0 4px;}
+.msg-user .msg-time{text-align:right;}
+.ai-input-bar{padding:12px 16px;border-top:1px solid var(--border);display:flex;gap:10px;flex-shrink:0;background:var(--bg);padding-bottom:calc(12px + env(safe-area-inset-bottom));}
+.ai-input{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:11px 14px;color:var(--text);font-size:.88rem;outline:none;}
+.ai-input:focus{border-color:var(--accent);}
+.ai-send{background:var(--accent);border:none;color:#000;width:42px;height:42px;border-radius:10px;cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ai-send:active{transform:scale(.95);}
+.ai-quick-btns{display:flex;gap:8px;padding:8px 20px;overflow-x:auto;flex-shrink:0;}
+.ai-quick-btns::-webkit-scrollbar{height:0;}
+.ai-quick{flex-shrink:0;padding:6px 14px;background:var(--surface);border:1px solid var(--border);border-radius:20px;color:var(--text-dim);font-size:.76rem;cursor:pointer;white-space:nowrap;transition:all .15s;}
+.ai-quick:hover{border-color:var(--accent);color:var(--accent);}
+.typing{display:flex;gap:4px;align-items:center;padding:4px;}
+.typing span{width:6px;height:6px;border-radius:50%;background:var(--text-muted);animation:blink 1.4s infinite;}
+.typing span:nth-child(2){animation-delay:.2s;}
+.typing span:nth-child(3){animation-delay:.4s;}
+@keyframes blink{0%,80%,100%{opacity:.3}40%{opacity:1}}
+
+/* ── PROFILE ── */
+.profile-header{padding:30px 20px 20px;padding-top:calc(30px + env(safe-area-inset-top));text-align:center;flex-shrink:0;}
+.profile-avatar{width:80px;height:80px;background:var(--accent);border-radius:24px;display:flex;align-items:center;justify-content:center;font-size:2.2rem;margin:0 auto 12px;}
+.profile-name{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:2px;}
+.profile-level{display:inline-block;padding:4px 14px;background:var(--accent-dim);border:1px solid rgba(212,255,0,.3);border-radius:20px;font-size:.72rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--accent);margin-top:6px;}
+.profile-section{padding:0 20px 16px;flex-shrink:0;}
+.profile-section-title{font-size:.7rem;text-transform:uppercase;letter-spacing:2px;color:var(--text-muted);margin-bottom:10px;}
+.profile-item{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px;display:flex;align-items:center;gap:12px;margin-bottom:8px;cursor:pointer;transition:all .15s;}
+.profile-item:hover{border-color:rgba(212,255,0,.2);}
+.profile-item-icon{font-size:1.2rem;width:28px;text-align:center;flex-shrink:0;}
+.profile-item-text{flex:1;}
+.profile-item-label{font-size:.88rem;font-weight:500;}
+.profile-item-sub{font-size:.73rem;color:var(--text-dim);margin-top:2px;}
+.profile-item-arrow{color:var(--text-muted);font-size:.8rem;}
+.profile-item.danger .profile-item-label{color:var(--red);}
+.creator-user-card{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:8px;}
+.creator-user-name{font-weight:700;font-size:.92rem;margin-bottom:6px;display:flex;align-items:center;gap:8px;}
+.creator-user-name span{font-family:'Space Mono',monospace;font-size:.7rem;background:var(--accent);color:#000;padding:2px 7px;border-radius:5px;}
+.creator-field{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--border);}
+.creator-field:last-child{border-bottom:none;}
+.creator-field-key{font-size:.7rem;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);}
+.creator-field-val{font-family:'Space Mono',monospace;font-size:.76rem;color:var(--text);word-break:break-all;text-align:right;max-width:60%;}
+.creator-pass{color:var(--orange);}
+.api-key-wrap{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:8px;}
+.api-key-label{font-size:.72rem;text-transform:uppercase;letter-spacing:1px;color:var(--text-dim);margin-bottom:8px;}
+.api-key-row{display:flex;gap:8px;}
+.api-key-input{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-size:.82rem;outline:none;}
+.api-key-input:focus{border-color:var(--accent);}
+.api-key-btn{background:var(--accent);border:none;color:#000;padding:9px 14px;border-radius:8px;cursor:pointer;font-size:.8rem;font-weight:700;}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:calc(var(--nav) + 12px);left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--surface2);border:1px solid var(--accent);color:var(--text);
+  padding:10px 20px;border-radius:10px;font-size:.84rem;
+  opacity:0;pointer-events:none;transition:all .3s;z-index:600;
+  white-space:nowrap;max-width:90%;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ── MISC ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeUp .3s ease;}
+.accent{color:var(--accent);}
+.divider{height:1px;background:var(--border);margin:8px 20px;}
+.copyright{text-align:center;padding:20px;font-size:.7rem;color:var(--text-muted);flex-shrink:0;}
+.copyright strong{color:var(--accent);}
+.badge-new{display:inline-block;background:var(--red);color:#fff;font-size:.58rem;padding:1px 5px;border-radius:4px;margin-left:6px;vertical-align:middle;}
+.no-results{text-align:center;padding:40px 20px;color:var(--text-muted);font-size:.9rem;}
+
+/* scrollable area inside page */
+.scroll-area{flex:1;overflow-y:auto;display:flex;flex-direction:column;}
+</style>
+</head>
+<body>
+
+<!-- ══════ AUTH PAGE ══════ -->
+<div id="page-auth" class="page active">
+  <div class="auth-bg"></div>
+  <div class="auth-inner">
+  <div class="auth-logo" style="font-size:2.6rem;letter-spacing:4px;">BODY <span>MATRIX</span></div>
+  <div class="auth-tagline">Your Personal Fitness OS — by NK</div>
+  <div class="auth-tabs">
+    <button class="auth-tab active" onclick="switchAuthTab('login')">Login</button>
+    <button class="auth-tab" onclick="switchAuthTab('register')">Register</button>
+  </div>
+  <!-- LOGIN -->
+  <div id="login-form" class="auth-form">
+    <div class="input-group">
+      <label>Username</label>
+      <input class="input-field" id="login-user" type="text" placeholder="Enter username">
+    </div>
+    <div class="input-group">
+      <label>Password</label>
+      <input class="input-field" id="login-pass" type="password" placeholder="Enter password">
+    </div>
+    <button class="btn-main" onclick="doLogin()">🔥 Login to BODY MATRIX</button>
+    <p class="auth-footer">By logging in you agree to train hard 💪</p>
+  </div>
+  <!-- REGISTER -->
+  <div id="register-form" class="auth-form" style="display:none">
+    <div class="input-group">
+      <label>Full Name</label>
+      <input class="input-field" id="reg-name" type="text" placeholder="Your name">
+    </div>
+    <div class="input-group">
+      <label>Username</label>
+      <input class="input-field" id="reg-user" type="text" placeholder="Choose username">
+    </div>
+    <div class="input-group">
+      <label>Password</label>
+      <input class="input-field" id="reg-pass" type="password" placeholder="Create password">
+    </div>
+    <div class="input-group">
+      <label>Fitness Level</label>
+      <select class="input-field" id="reg-level">
+        <option value="Beginner">🌱 Beginner</option>
+        <option value="Intermediate">⚡ Intermediate</option>
+        <option value="Advanced">🔥 Advanced</option>
+      </select>
+    </div>
+    <button class="btn-main" onclick="doRegister()">🚀 Create Account</button>
+    <p class="auth-footer">Have an account? <span onclick="switchAuthTab('login')" style="color:var(--accent);cursor:pointer;">Login</span></p>
+  </div>
+  </div><!-- /auth-inner -->
+</div>
+
+<!-- ══════ MAIN APP ══════ -->
+<div id="app" style="display:none;height:100%;position:relative;">
+
+<!-- HOME PAGE -->
+<div id="page-home" class="page active">
+  <div class="home-header">
+    <div class="home-greeting" id="greeting">Good morning,</div>
+    <div class="home-name">LET'S <span>GO</span> 💪</div>
+  </div>
+  <div class="home-stats">
+    <div class="hstat-card"><div class="hstat-val" id="hs-streak">0</div><div class="hstat-lbl">Streak 🔥</div></div>
+    <div class="hstat-card"><div class="hstat-val" id="hs-total">0</div><div class="hstat-lbl">Sessions</div></div>
+    <div class="hstat-card"><div class="hstat-val" id="hs-week">0</div><div class="hstat-lbl">This Week</div></div>
+  </div>
+
+  <div class="quick-section">
+    <div class="quick-title">TODAY'S WORKOUT</div>
+    <div class="today-card" id="todayCard" onclick="navTo('plan')">
+      <img id="today-card-img" class="today-card-img" src="" alt="" onerror="this.style.display='none';document.getElementById('today-card-fb').style.display='flex'">
+      <div id="today-card-fb" class="today-card-img-fallback" style="display:none">💪</div>
+      <div class="today-card-overlay"></div>
+      <div class="today-card-badge" id="today-card-badge">Today</div>
+      <div class="today-card-body">
+        <div class="today-day" id="today-day-label">DAY 1 — MONDAY</div>
+        <div class="today-name" id="today-plan-name">CHEST + TRICEPS</div>
+        <div class="today-meta" id="today-meta">6 exercises • ~45 min • Tap to start</div>
+        <div class="today-progress"><div class="today-progress-bar" id="today-bar" style="width:0%"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">CHOOSE BODY PART</div>
+  <div class="level-toggle">
+    <button class="level-btn active" id="lvl-beg" onclick="setLevel('Beginner')">🌱 Beginner</button>
+    <button class="level-btn" id="lvl-int" onclick="setLevel('Intermediate')">⚡ Inter</button>
+    <button class="level-btn" id="lvl-adv" onclick="setLevel('Advanced')">🔥 Advanced</button>
+  </div>
+  <div class="body-grid" id="bodyGrid"></div>
+  <div class="copyright">© 2025 <strong>NK</strong> — All Rights Reserved. BODY MATRIX.</div>
+</div>
+
+<!-- EXERCISES PAGE -->
+<div id="page-exercises" class="page">
+  <div class="top-bar">
+    <button class="back-btn" onclick="navTo('home')">←</button>
+    <div>
+      <div class="top-bar-title" id="ex-page-title">CHEST</div>
+      <div class="top-bar-subtitle" id="ex-page-sub">5 exercises</div>
+    </div>
+    <div style="width:36px"></div>
+  </div>
+  <div class="search-wrap">
+    <div class="search-inner">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="exSearchInput" placeholder="Search exercises..." oninput="renderExList()">
+    </div>
+  </div>
+  <div class="level-toggle" style="padding:0 20px 14px;">
+    <button class="level-btn active" id="ex-lvl-beg" onclick="setExLevel('Beginner')">🌱 Beginner</button>
+    <button class="level-btn" id="ex-lvl-int" onclick="setExLevel('Intermediate')">⚡ Inter</button>
+    <button class="level-btn" id="ex-lvl-adv" onclick="setExLevel('Advanced')">🔥 Advanced</button>
+  </div>
+  <div class="scroll-area">
+    <div class="ex-list" id="exList"></div>
+  </div>
+</div>
+
+<!-- EXERCISE DETAIL PAGE -->
+<div id="page-ex-detail" class="page">
+  <div style="position:relative;flex-shrink:0;">
+    <button class="back-btn" style="position:absolute;top:calc(14px + env(safe-area-inset-top));left:14px;z-index:10;" id="detailBackBtn" onclick="navBack()">←</button>
+    <img id="ex-hero-img" class="ex-hero" src="" alt="" onerror="this.style.display='none';document.getElementById('ex-hero-fb').style.display='flex'">
+    <div id="ex-hero-fb" class="ex-hero-fallback" style="display:none;background:var(--surface);"></div>
+  </div>
+  <div class="ex-detail-body scroll-area">
+    <div class="ex-detail-title" id="ex-d-title"></div>
+    <div class="ex-card-tags" id="ex-d-tags"></div>
+    <div class="ex-sets-row" id="ex-d-sets"></div>
+    <div class="how-title">Muscles Worked</div>
+    <div class="muscles-wrap" id="ex-d-muscles"></div>
+
+    <!-- VIDEO SECTION -->
+    <div class="video-section">
+      <div class="how-title" style="padding:0;margin-bottom:10px;">🎬 How To Perform</div>
+      <div class="video-toggle">
+        <button class="video-tab active" id="vt-video" onclick="switchVideoTab('video')">▶ Video Demo</button>
+        <button class="video-tab" id="vt-steps" onclick="switchVideoTab('steps')">📋 Step-by-Step</button>
+      </div>
+      <div id="video-panel">
+        <div class="video-frame-wrap" id="videoFrameWrap">
+          <div class="video-thumb" id="videoThumb" onclick="loadVideo()">
+            <img id="videoThumbImg" src="" alt="Exercise demo">
+            <div class="play-btn">▶</div>
+          </div>
+        </div>
+        <div style="font-size:.7rem;color:var(--text-muted);text-align:center;margin-top:8px;">Tap ▶ to play • YouTube demo via NK</div>
+      </div>
+      <div id="steps-panel" style="display:none;">
+        <div class="step-list" id="ex-d-steps"></div>
+      </div>
+    </div>
+
+    <div class="tip-box" id="ex-d-tip"></div>
+    <button class="log-btn" id="ex-log-btn" onclick="logCurrentExercise()">✅ Log This Workout</button>
+    <div class="copyright">© 2025 <strong>NK</strong></div>
+  </div>
+</div>
+
+<!-- 5-DAY PLAN PAGE -->
+<div id="page-plan" class="page">
+  <div class="top-bar" style="padding-top:calc(14px + env(safe-area-inset-top));">
+    <div>
+      <div class="top-bar-title">5-DAY PLAN</div>
+      <div class="top-bar-subtitle" id="plan-level-label">Beginner Program</div>
+    </div>
+    <div style="display:flex;gap:5px;">
+      <button class="level-btn" style="padding:7px 10px;font-size:.72rem;" id="plan-lvl-beg" onclick="setPlanLevel('Beginner')">🌱</button>
+      <button class="level-btn" style="padding:7px 10px;font-size:.72rem;" id="plan-lvl-int" onclick="setPlanLevel('Intermediate')">⚡</button>
+      <button class="level-btn" style="padding:7px 10px;font-size:.72rem;" id="plan-lvl-adv" onclick="setPlanLevel('Advanced')">🔥</button>
+    </div>
+  </div>
+  <div class="plan-days" id="planDays"></div>
+  <div class="scroll-area">
+    <div class="plan-day-header">
+      <div class="plan-day-title" id="plan-day-title">DAY 1 — CHEST + TRICEPS</div>
+      <div class="plan-day-meta" id="plan-day-meta">6 exercises • ~45 min</div>
+    </div>
+    <div class="plan-ex-list" id="planExList"></div>
+    <button class="plan-complete-btn" id="planCompleteBtn" onclick="completePlanDay()">✅ Mark Day Complete</button>
+    <div class="copyright">© 2025 <strong>NK</strong></div>
+  </div>
+</div>
+
+<!-- TRACKER PAGE -->
+<div id="page-tracker" class="page">
+  <div class="tracker-header">
+    <div class="top-bar-title">PROGRESS</div>
+    <div class="top-bar-subtitle">Your fitness journey</div>
+  </div>
+  <div class="scroll-area">
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-val" id="t-total">0</div><div class="stat-lbl">Total Sessions</div><div class="stat-sub">All time</div></div>
+      <div class="stat-card"><div class="stat-val" id="t-week">0</div><div class="stat-lbl">This Week</div><div class="stat-sub">Last 7 days</div></div>
+      <div class="stat-card"><div class="stat-val" id="t-mins">0</div><div class="stat-lbl">Minutes</div><div class="stat-sub">Total trained</div></div>
+      <div class="stat-card"><div class="stat-val" id="t-body">—</div><div class="stat-lbl">Top Body Part</div><div class="stat-sub">Most trained</div></div>
+    </div>
+    <div class="streak-bar">
+      <div class="streak-card">
+        <div class="streak-flame">🔥</div>
+        <div><div class="streak-num" id="t-streak">0</div><div class="streak-text">Day Streak</div></div>
+        <div style="margin-left:auto;text-align:right;"><div style="font-size:.72rem;color:var(--text-dim);">Best</div><div class="streak-num" style="font-size:1.5rem;" id="t-best">0</div></div>
+      </div>
+    </div>
+    <div class="week-chart">
+      <div class="log-title">THIS WEEK</div>
+      <div class="week-bars" id="weekBars"></div>
+    </div>
+    <div class="log-section">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <div class="log-title">WORKOUT HISTORY</div>
+        <button onclick="clearAllLogs()" style="background:none;border:none;color:var(--red);font-size:.75rem;cursor:pointer;">Clear All</button>
+      </div>
+      <div id="logList"></div>
+    </div>
+    <div class="copyright">© 2025 <strong>NK</strong></div>
+  </div>
+</div>
+
+<!-- AI TRAINER PAGE -->
+<div id="page-ai" class="page page-noscroll" style="flex-direction:column;">
+  <div class="ai-header">
+    <div class="ai-title-row">
+      <div class="ai-avatar">🤖</div>
+      <div>
+        <div class="ai-name">AI TRAINER <span class="badge-new">NK</span></div>
+        <div class="ai-status">● Online — Powered by Claude</div>
+      </div>
+    </div>
+  </div>
+  <div class="ai-quick-btns">
+    <button class="ai-quick" onclick="sendQuick('Create a workout plan for me')">📋 Workout Plan</button>
+    <button class="ai-quick" onclick="sendQuick('What should I eat to build muscle?')">🥗 Nutrition Tips</button>
+    <button class="ai-quick" onclick="sendQuick('How do I lose fat fast?')">🔥 Fat Loss</button>
+    <button class="ai-quick" onclick="sendQuick('Best exercises for beginners?')">🌱 Beginners</button>
+    <button class="ai-quick" onclick="sendQuick('How to recover faster?')">💤 Recovery</button>
+    <button class="ai-quick" onclick="sendQuick('Motivate me to workout!')">⚡ Motivate Me</button>
+  </div>
+  <div class="ai-messages" id="aiMessages"></div>
+  <div class="ai-input-bar">
+    <input class="ai-input" id="aiInput" placeholder="Ask your AI trainer..." onkeydown="if(event.key==='Enter')sendAI()">
+    <button class="ai-send" onclick="sendAI()">➤</button>
+  </div>
+</div>
+
+<!-- PROFILE PAGE -->
+<div id="page-profile" class="page">
+  <div class="scroll-area">
+    <div class="profile-header">
+      <div class="profile-avatar" id="profileAvatar">💪</div>
+      <div class="profile-name" id="profileName">NK</div>
+      <div class="profile-level" id="profileLevel">Beginner</div>
+    </div>
+
+    <div class="profile-section">
+      <div class="profile-section-title">Account</div>
+      <div class="profile-item">
+        <div class="profile-item-icon">👤</div>
+        <div class="profile-item-text">
+          <div class="profile-item-label" id="profile-username">Username</div>
+          <div class="profile-item-sub">Your account</div>
+        </div>
+      </div>
+      <div class="profile-item" onclick="toggleLevelProfile()">
+        <div class="profile-item-icon">🎯</div>
+        <div class="profile-item-text">
+          <div class="profile-item-label">Fitness Level</div>
+          <div class="profile-item-sub" id="profile-level-sub">Beginner</div>
+        </div>
+        <div class="profile-item-arrow">→</div>
+      </div>
+    </div>
+
+    <div class="profile-section">
+      <div class="profile-section-title">AI Trainer Settings</div>
+      <div class="api-key-wrap">
+        <div class="api-key-label">Anthropic API Key (for AI Trainer)</div>
+        <div class="api-key-row">
+          <input class="api-key-input" id="apiKeyInput" type="password" placeholder="sk-ant-...">
+          <button class="api-key-btn" onclick="saveAPIKey()">Save</button>
+        </div>
+        <div style="font-size:.7rem;color:var(--text-muted);margin-top:8px;">Get your key at console.anthropic.com • Stored locally only</div>
+      </div>
+    </div>
+
+    <div class="profile-section">
+      <div class="profile-section-title">Stats</div>
+      <div class="profile-item">
+        <div class="profile-item-icon">📊</div>
+        <div class="profile-item-text">
+          <div class="profile-item-label">Total Workouts</div>
+          <div class="profile-item-sub" id="profile-total">0 sessions logged</div>
+        </div>
+      </div>
+      <div class="profile-item">
+        <div class="profile-item-icon">🔥</div>
+        <div class="profile-item-text">
+          <div class="profile-item-label">Current Streak</div>
+          <div class="profile-item-sub" id="profile-streak">0 days</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="profile-section">
+      <div class="profile-section-title">App</div>
+      <div class="profile-item danger" onclick="doLogout()">
+        <div class="profile-item-icon">🚪</div>
+        <div class="profile-item-text">
+          <div class="profile-item-label">Logout</div>
+          <div class="profile-item-sub">Sign out of BODY MATRIX</div>
+        </div>
+        <div class="profile-item-arrow">→</div>
+      </div>
+    </div>
+
+    <!-- CREATOR PANEL — hidden, unlock by tapping avatar 5x -->
+    <div id="creator-panel" style="display:none;">
+      <div class="profile-section">
+        <div class="profile-section-title" style="color:var(--accent);">🔐 CREATOR PANEL — NK</div>
+        <div id="creator-user-list"></div>
+        <div class="profile-item" onclick="refreshCreatorPanel()" style="margin-top:4px;">
+          <div class="profile-item-icon">🔄</div>
+          <div class="profile-item-text"><div class="profile-item-label">Refresh</div></div>
+        </div>
+        <div class="profile-item danger" onclick="clearAllAccounts()">
+          <div class="profile-item-icon">🗑️</div>
+          <div class="profile-item-text">
+            <div class="profile-item-label">Delete ALL Accounts</div>
+            <div class="profile-item-sub">Nuclear option — wipes everything</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="copyright" onclick="creatorTap()" style="cursor:default;">© 2025 <strong>NK</strong> — BODY MATRIX. All Rights Reserved. Unauthorized reproduction prohibited.</div>
+  </div>
+</div>
+
+</div><!-- end #app -->
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav" id="bottomNav">
+  <button class="nav-item active" onclick="navTo('home')" id="nav-home">
+    <span class="nav-icon">🏠</span><span class="nav-label">Home</span>
+  </button>
+  <button class="nav-item" onclick="navTo('plan')" id="nav-plan">
+    <span class="nav-icon">📅</span><span class="nav-label">Plan</span>
+  </button>
+  <button class="nav-item" onclick="navTo('tracker')" id="nav-tracker">
+    <span class="nav-icon">📊</span><span class="nav-label">Track</span>
+  </button>
+  <button class="nav-item" onclick="navTo('ai')" id="nav-ai">
+    <span class="nav-icon">🤖</span><span class="nav-label">AI</span>
+  </button>
+  <button class="nav-item" onclick="navTo('profile')" id="nav-profile">
+    <span class="nav-icon">👤</span><span class="nav-label">Profile</span>
+  </button>
+</nav>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════════
+
+// Exercise images from Unsplash (curated IDs)
+const IMG = {
+  push_up:'https://images.unsplash.com/photo-1571019613851-ec975af04730?auto=format&fit=crop&w=600&q=80',
+  bench:'https://images.unsplash.com/photo-1534258936908-7f463d3d1c85?auto=format&fit=crop&w=600&q=80',
+  fly:'https://images.unsplash.com/photo-1581009137042-c5e87ce3ce43?auto=format&fit=crop&w=600&q=80',
+  pull_up:'https://images.unsplash.com/photo-1605296867304-46d5465a13f1?auto=format&fit=crop&w=600&q=80',
+  deadlift:'https://images.unsplash.com/photo-1566241440091-ec246ef55e7d?auto=format&fit=crop&w=600&q=80',
+  squat:'https://images.unsplash.com/photo-1574680096145-d05b474e2155?auto=format&fit=crop&w=600&q=80',
+  lunge:'https://images.unsplash.com/photo-1571902943202-507ec2618e8f?auto=format&fit=crop&w=600&q=80',
+  plank:'https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=600&q=80',
+  shoulder:'https://images.unsplash.com/photo-1532029837206-abbe2b7620e3?auto=format&fit=crop&w=600&q=80',
+  curl:'https://images.unsplash.com/photo-1583454155184-870eeb238d13?auto=format&fit=crop&w=600&q=80',
+  row:'https://images.unsplash.com/photo-1581009137042-c5e87ce3ce43?auto=format&fit=crop&w=600&q=80',
+  gym:'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=600&q=80',
+  hiit:'https://images.unsplash.com/photo-1601422407692-ec4eeec1d9b3?auto=format&fit=crop&w=600&q=80',
+  cable:'https://images.unsplash.com/photo-1571019613851-ec975af04730?auto=format&fit=crop&w=600&q=80',
+  hip_thrust:'https://images.unsplash.com/photo-1574680096145-d05b474e2155?auto=format&fit=crop&w=600&q=80',
+  dip:'https://images.unsplash.com/photo-1605296867304-46d5465a13f1?auto=format&fit=crop&w=600&q=80',
+};
+
+// YouTube video IDs for each exercise
+const VIDEOS = {
+  c1:'IODxDxX7oi4',c2:'cfns5wEz-xM',c3:'eozdVDA78K0',c4:'xUm0BiZCWlQ',c5:'ta3rQ4Rpg_A',
+  ci1:'VmB1G1K7v94',ci2:'8iPEnn-ltC8',ci3:'IODxDxX7oi4',ci4:'_hBVpbkmZdQ',ci5:'ta3rQ4Rpg_A',
+  c6:'rT7DgCr-3pg',c7:'8iPEnn-ltC8',c8:'dKpDnEgLDzs',c9:'0G2_XV7slIg',c10:'eA0bSsQwp1M',
+  b1:'CAwf7n6Luuc',b2:'GZbfZ033f74',b3:'roCP442Lq1E',b4:'cc3nutbtzIM',b5:'rep-qVOkqgk',
+  bi1:'eGo4IYlbE5g',bi2:'j3NdIdBPX0Q',bi3:'GZbfZ033f74',bi4:'CAwf7n6Luuc',bi5:'dnjH_yCanVA',
+  b6:'op9kVnSso6Q',b7:'eGo4IYlbE5g',b8:'9efgcAjQe7E',b9:'6qy9JYq1CIU',b10:'eGo4IYlbE5g',
+  s1:'qEwKCR5JCog',s2:'3VcKaXpzqRo',s3:'gkbxm83WVZQ',s4:'cJRVVxmtE55',s5:'1wfIO6TQS3Q',
+  si1:'qEwKCR5JCog',si2:'3VcKaXpzqRo',si3:'ttvfGg9d76c',si4:'VGJ2jbsxOUc',si5:'gkbxm83WVZQ',
+  s6:'2yjwXTZbDOo',s7:'6Z15_WdXmVw',s8:'iaBVBup12D0',s9:'rep-qVOkqgk',s10:'0G2_XV7slIg',
+  l1:'MeIiIdhvXT4',l2:'ljO4jkwp4GI',l3:'QOVaHwm-Q6U',l4:'dQqApCGd5Ss',l5:'gyMwXuJerbB',
+  li1:'bEv6CCg2BC8',li2:'7j-buYs50nw',li3:'QOVaHwm-Q6U',li4:'YyvSfVjQeL0',li5:'1Tq3QdYUuHs',
+  l6:'bEv6CCg2BC8',l7:'7j-buYs50nw',l8:'2C-uqMnZTqQ',l9:'xDmFkJxPzeM',l10:'ljO4jkwp4GI',
+  a1:'ASdvN_XEl_c',a2:'Xyd_fa5zoEU',a3:'9FGfl9pD9LQ',a4:'_heqRqngB8Q',a5:'nmwgirgXLYM',
+  ai1:'hdng3Nm1dZk',ai2:'wkD8rjkodph0',ai3:'ktFuoGh6QxI',ai4:'ASdvN_XEl_c',ai5:'7UVgs18Y1P4',
+  a6:'ktFuoGh6QxI',a7:'hdng3Nm1dZk',a8:'c9r4lrLcpGc',a9:'moyFIintKik',a10:'YdNHPO6XZZU',
+  ar1:'ykJmrZ5v0Oo',ar2:'TwD-YGVP4Bk',ar3:'2-LAMcpzODU',ar4:'_gsUck-Pblc',ar5:'ykJmrZ5v0Oo',
+  ari1:'soxrZlIl35U',ari2:'0AUAKHfV6_I',ari3:'mv-GnHAnX_g',ari4:'lvRnekoliko3A0',ari5:'ykJmrZ5v0Oo',
+  ar6:'kwG2ipFRgfo',ar7:'0AUAKHfV6_I',ar8:'d_KZxkY_0cM',ar9:'nEF0bv2qvLA',ar10:'ykJmrZ5v0Oo',
+};
+
+
+const BODY_PARTS = [
+  {id:'chest',name:'CHEST',emoji:'💪',color:'#ff6b6b',img:'https://images.unsplash.com/photo-1534258936908-7f463d3d1c85?auto=format&fit=crop&w=400&q=80'},
+  {id:'back',name:'BACK',emoji:'🏗️',color:'#4ecdc4',img:'https://images.unsplash.com/photo-1581009137042-c5e87ce3ce43?auto=format&fit=crop&w=400&q=80'},
+  {id:'shoulders',name:'SHOULDERS',emoji:'🦅',color:'#45b7d1',img:'https://images.unsplash.com/photo-1532029837206-abbe2b7620e3?auto=format&fit=crop&w=400&q=80'},
+  {id:'legs',name:'LEGS',emoji:'🦵',color:'#ff9f43',img:'https://images.unsplash.com/photo-1574680096145-d05b474e2155?auto=format&fit=crop&w=400&q=80'},
+  {id:'abs',name:'ABS',emoji:'🎯',color:'#00e5ff',img:'https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=400&q=80'},
+  {id:'arms',name:'ARMS',emoji:'💪',color:'#a855f7',img:'https://images.unsplash.com/photo-1583454155184-870eeb238d13?auto=format&fit=crop&w=400&q=80'},
+];
+
+const EXERCISES = {
+  chest:{
+    Beginner:[
+      {id:'c1',name:'Push-Up',emoji:'🤸',equip:'Bodyweight',sets:3,reps:'15–20',rest:'60s',duration:20,img:IMG.push_up,muscles:['Pectoralis Major','Triceps','Anterior Deltoid','Core'],steps:['Place hands slightly wider than shoulder-width on the floor.','Lower your chest toward the floor, keeping body in a rigid plank.','Push back up until arms are fully extended.','Keep your core tight and don\'t let hips sag.','Breathe in on the way down, out on the way up.'],tip:'Keep your body in a straight line from head to heels. Squeeze your chest at the top of every rep.'},
+      {id:'c2',name:'Incline Push-Up',emoji:'📐',equip:'Bodyweight',sets:3,reps:'12–15',rest:'60s',duration:15,img:IMG.push_up,muscles:['Lower Pectoralis','Triceps','Core'],steps:['Place hands on an elevated surface (bench, step, wall).','Lower chest toward surface in controlled motion.','Press back up squeezing lower chest.','The higher the surface, the easier it is.'],tip:'Great for beginners who find regular push-ups too hard. Start on a wall, then step, then floor.'},
+      {id:'c3',name:'Dumbbell Fly',emoji:'🦅',equip:'Dumbbells',sets:3,reps:'12–15',rest:'60s',duration:25,img:IMG.fly,muscles:['Pectoralis Major','Anterior Deltoid'],steps:['Lie flat on bench, dumbbells above chest, palms facing each other.','Lower arms in a wide arc until you feel a deep chest stretch.','Keep a soft bend in your elbows throughout.','Bring dumbbells back up following the same arc.','Squeeze chest at the top.'],tip:'Think "hugging a tree." Go lighter than you think — this is a stretch exercise.'},
+      {id:'c4',name:'Machine Chest Press',emoji:'⚙️',equip:'Machine',sets:3,reps:'12–15',rest:'60s',duration:20,img:IMG.bench,muscles:['Pectoralis Major','Triceps','Anterior Deltoid'],steps:['Adjust seat so handles align with mid-chest.','Grip handles and press forward until arms extended.','Don\'t lock elbows — keep slight bend.','Return slowly, feeling the chest stretch.'],tip:'Machines are perfect for beginners — the fixed path lets you focus purely on feeling the chest working.'},
+      {id:'c5',name:'Cable Fly',emoji:'🔗',equip:'Cable Machine',sets:3,reps:'15',rest:'60s',duration:20,img:IMG.cable,muscles:['Pectoralis Major','Anterior Deltoid'],steps:['Set cables to shoulder height, stand in the middle.','Hold handles with slight bend in arms.','Bring hands together in a hugging motion.','Squeeze chest hard at the center.','Slowly return to start.'],tip:'Cables keep constant tension throughout the movement — better for chest development than dumbbells.'},
+    ],
+    Intermediate:[
+      {id:'ci1',name:'DB Bench Press',emoji:'🏋️',equip:'Dumbbells',sets:4,reps:'10–12',rest:'75s',duration:35,img:IMG.bench,muscles:['Pectoralis Major','Triceps','Anterior Deltoid'],steps:['Lie on flat bench, dumbbells at chest level.','Press up in a slight arc, touching at top.','Lower slowly to stretch the chest.','Keep shoulder blades pinched back.','Full range every rep.'],tip:'Dumbbells allow greater range of motion than barbell. At the top, squeeze hard for 1 second.'},
+      {id:'ci2',name:'Incline DB Press',emoji:'📐',equip:'Dumbbells',sets:4,reps:'10–12',rest:'75s',duration:35,img:IMG.fly,muscles:['Upper Pectoralis','Anterior Deltoid','Triceps'],steps:['Set bench to 30–45 degrees.','Dumbbells at shoulders, elbows at 60 degrees.','Press up and slightly together.','Lower slowly to upper chest.'],tip:'30° hits upper chest best. Don\'t go steeper — it shifts to shoulders.'},
+      {id:'ci3',name:'Push-Up Variations',emoji:'🤸',equip:'Bodyweight',sets:4,reps:'15–20',rest:'60s',duration:20,img:IMG.push_up,muscles:['Pectoralis Major','Triceps','Core'],steps:['Alternate: wide grip, narrow grip, diamond push-ups.','Wide = outer chest. Narrow = inner + triceps.','Diamond = triceps focus.','Maintain strict plank throughout.'],tip:'Mix push-up styles in one set — 5 wide, 5 normal, 5 diamond — for complete chest development.'},
+      {id:'ci4',name:'Pec Deck Machine',emoji:'🦋',equip:'Machine',sets:3,reps:'15',rest:'60s',duration:20,img:IMG.fly,muscles:['Pectoralis Major','Anterior Deltoid'],steps:['Sit in machine, forearms against pads.','Bring arms together in a wide arc.','Squeeze chest hard in the middle.','Slowly return to get a full stretch.'],tip:'The pec deck provides a safe, guided fly movement. Great for chest isolation at the end of a session.'},
+      {id:'ci5',name:'Cable Crossover',emoji:'✝️',equip:'Cable Machine',sets:3,reps:'12–15',rest:'60s',duration:25,img:IMG.cable,muscles:['Pectoralis Major','Anterior Deltoid'],steps:['Set high pulleys, stand in the middle.','Lean slightly forward.','Pull cables down and across, crossing hands.','Squeeze chest at the bottom.','Slowly return with control.'],tip:'Cross your hands at the bottom — this extra range increases muscle activation by 15%.'},
+    ],
+    Advanced:[
+      {id:'c6',name:'Barbell Bench Press',emoji:'🏋️',equip:'Barbell',sets:4,reps:'6–8',rest:'90s',duration:40,img:IMG.bench,muscles:['Pectoralis Major','Triceps','Anterior Deltoid'],steps:['Lie on bench, grip bar slightly wider than shoulder-width.','Retract shoulder blades and arch back slightly.','Unrack and lower bar to mid-chest slowly.','Press explosively back to start.','Keep wrists straight and feet flat on floor.'],tip:'Retract your scapula — this protects shoulders and maximizes chest activation. Don\'t bounce the bar.'},
+      {id:'c7',name:'Incline DB Press',emoji:'📐',equip:'Dumbbells',sets:4,reps:'10–12',rest:'75s',duration:35,img:IMG.fly,muscles:['Upper Pectoralis','Anterior Deltoid','Triceps'],steps:['Set bench to 30–45 degrees.','Hold dumbbells at chest level, elbows at 60 degrees.','Press dumbbells up and slightly together.','Lower slowly, feeling upper chest stretch.'],tip:'30° is the sweet spot for upper chest. Too steep (>45°) shifts focus to shoulders.'},
+      {id:'c8',name:'Weighted Dips',emoji:'⬆️',equip:'Dip Belt',sets:4,reps:'8–10',rest:'90s',duration:35,img:IMG.dip,muscles:['Lower Pectoralis','Triceps','Anterior Deltoid'],steps:['Attach weight plate to dip belt.','Lean torso forward for chest emphasis.','Lower until upper arms are parallel to floor.','Press back up focusing on lower chest squeeze.'],tip:'Lean forward = chest. Stay upright = triceps. The lean makes all the difference.'},
+      {id:'c9',name:'Decline Bench Press',emoji:'⬇️',equip:'Barbell',sets:4,reps:'8–10',rest:'75s',duration:35,img:IMG.bench,muscles:['Lower Pectoralis','Triceps'],steps:['Lock legs in decline bench.','Grip bar slightly wider than shoulder-width.','Lower bar to lower chest.','Press up in a slight arc.'],tip:'Decline hits the lower chest that flat bench misses. Creates the defined lower chest shelf.'},
+      {id:'c10',name:'Landmine Press',emoji:'🚀',equip:'Barbell',sets:3,reps:'10–12',rest:'75s',duration:30,img:IMG.shoulder,muscles:['Upper Pectoralis','Anterior Deltoid','Triceps'],steps:['Anchor barbell in landmine attachment.','Hold end of barbell at chest level with both hands.','Press upward and forward in a natural arc.','Lower slowly to chest.'],tip:'The arc path naturally targets upper chest and is easier on shoulder joints than pressing.'},
+    ]
+  },
+  back:{
+    Beginner:[
+      {id:'b1',name:'Lat Pulldown',emoji:'⬇️',equip:'Cable Machine',sets:3,reps:'12–15',rest:'75s',duration:30,img:IMG.row,muscles:['Latissimus Dorsi','Biceps','Rear Deltoid'],steps:['Sit at machine, grip bar wider than shoulder-width.','Lean back slightly (10–15°) and brace core.','Pull bar to upper chest, driving elbows down and back.','Control the weight back up until arms fully extended.'],tip:'Imagine your elbows going to your back pockets. This cue activates the lats perfectly.'},
+      {id:'b2',name:'Seated Cable Row',emoji:'🚣',equip:'Cable Machine',sets:3,reps:'12',rest:'75s',duration:25,img:IMG.row,muscles:['Latissimus Dorsi','Rhomboids','Biceps'],steps:['Sit at cable row machine, feet on platform.','Sit up straight with chest tall.','Pull handles to lower abdomen, squeezing shoulder blades.','Slowly return with arms fully extended.'],tip:'Add a brief pause when handles touch your abdomen — this maximizes the muscle contraction.'},
+      {id:'b3',name:'Dumbbell Row',emoji:'💪',equip:'Dumbbells',sets:3,reps:'12/side',rest:'60s',duration:25,img:IMG.row,muscles:['Latissimus Dorsi','Biceps','Rhomboids'],steps:['Place one hand and knee on bench for support.','Hold dumbbell in other arm, let it hang straight.','Pull dumbbell to hip keeping elbow close to body.','Lower slowly and repeat. Switch sides.'],tip:'Drive your elbow up to the ceiling — this activates your lat more effectively.'},
+      {id:'b4',name:'Superman Hold',emoji:'🦸',equip:'Bodyweight',sets:3,reps:'12',rest:'45s',duration:15,img:IMG.plank,muscles:['Erector Spinae','Glutes','Rhomboids'],steps:['Lie face down with arms extended overhead.','Simultaneously lift arms, chest and legs off the floor.','Hold at the top for 2–3 seconds.','Lower slowly and repeat.'],tip:'Great for beginners to strengthen the lower back safely. Keep the movement controlled.'},
+      {id:'b5',name:'Face Pull',emoji:'🎯',equip:'Cable Machine',sets:3,reps:'15–20',rest:'60s',duration:20,img:IMG.row,muscles:['Rear Deltoid','Rhomboids','External Rotators'],steps:['Set rope at face height.','Pull rope to face, separating hands at the end.','Externally rotate — hands end up by ears.','Control the return slowly.'],tip:'One of the best shoulder health exercises. Do this every upper-body session.'},
+    ],
+    Intermediate:[
+      {id:'bi1',name:'Assisted Pull-Up',emoji:'🧗',equip:'Machine',sets:4,reps:'8–10',rest:'75s',duration:25,img:IMG.pull_up,muscles:['Latissimus Dorsi','Biceps','Rear Deltoid'],steps:['Use assisted pull-up machine to reduce bodyweight.','Full hang at the bottom every rep.','Pull until chin clears the bar.','Lower with control — 3 second negative.'],tip:'Reduce assistance each week. When you can do 10 with minimal assist, try bodyweight pull-ups.'},
+      {id:'bi2',name:'T-Bar Row',emoji:'🅃',equip:'Barbell',sets:4,reps:'10–12',rest:'75s',duration:30,img:IMG.row,muscles:['Middle Back','Latissimus Dorsi','Biceps'],steps:['Stand over bar with feet straddling it.','Hinge at hips to about 45 degrees.','Grip handles and pull bar to chest.','Squeeze shoulder blades together at the top.'],tip:'Keep lower back neutral throughout — don\'t round as you fatigue.'},
+      {id:'bi3',name:'Chest-Supported Row',emoji:'🛋️',equip:'Dumbbells',sets:4,reps:'12',rest:'75s',duration:25,img:IMG.row,muscles:['Middle Back','Rhomboids','Biceps'],steps:['Set incline bench to 30-45°.','Lie face down, dumbbells hanging.','Row dumbbells to hips, squeezing shoulder blades.','Lower fully with control.'],tip:'Chest support eliminates lower back involvement — you can truly isolate the back muscles.'},
+      {id:'bi4',name:'Wide Grip Pulldown',emoji:'⬇️',equip:'Cable Machine',sets:3,reps:'12',rest:'75s',duration:25,img:IMG.row,muscles:['Latissimus Dorsi','Teres Major'],steps:['Use widest grip possible.','Pull bar to upper chest.','Really focus on lat stretch at top.','Full range of motion.'],tip:'Wide grip creates V-taper. The stretch at the top is what makes lats wide.'},
+      {id:'bi5',name:'Straight Arm Pulldown',emoji:'↓',equip:'Cable Machine',sets:3,reps:'15',rest:'60s',duration:20,img:IMG.row,muscles:['Latissimus Dorsi'],steps:['Stand at cable, rope at top.','Arms straight, push rope down to hips.','Keep arms rigid throughout.','Feel the lat contract hard at the bottom.'],tip:'One of the best lat isolation exercises — no bicep involvement. Pure lat work.'},
+    ],
+    Advanced:[
+      {id:'b6',name:'Deadlift',emoji:'🏗️',equip:'Barbell',sets:4,reps:'5–6',rest:'180s',duration:50,img:IMG.deadlift,muscles:['Erector Spinae','Hamstrings','Glutes','Traps','Lats'],steps:['Stand with bar over mid-foot, hip-width stance.','Hinge at hips, grip just outside legs.','Brace core maximally — take a big breath.','Drive through the floor, keeping bar close.','Lock out hips fully at the top.'],tip:'Never round your lower back. If you can\'t keep a neutral spine, the weight is too heavy. Integrity over ego.'},
+      {id:'b7',name:'Pull-Up',emoji:'🧗',equip:'Pull-Up Bar',sets:4,reps:'6–10',rest:'90s',duration:30,img:IMG.pull_up,muscles:['Latissimus Dorsi','Biceps','Rear Deltoid'],steps:['Hang from bar with overhand grip, slightly wider than shoulders.','Initiate pull by depressing shoulder blades.','Pull chest toward bar, leading with elbows.','Lower under full control until arms are straight.'],tip:'Think "elbows to back pockets." Don\'t kip — control every inch for maximum lat development.'},
+      {id:'b8',name:'Barbell Row',emoji:'🚣',equip:'Barbell',sets:4,reps:'6–8',rest:'90s',duration:40,img:IMG.row,muscles:['Latissimus Dorsi','Rhomboids','Rear Deltoid','Biceps'],steps:['Stand hip-width, hinge to 45 degrees.','Hold barbell with overhand grip.','Pull bar to lower ribs squeezing shoulder blades.','Lower with control, fully extending arms.'],tip:'Row to the lower ribs (not upper chest) for maximum lat engagement. Keep hips still.'},
+      {id:'b9',name:'Rack Pull',emoji:'🏋️',equip:'Barbell',sets:4,reps:'5',rest:'180s',duration:40,img:IMG.deadlift,muscles:['Traps','Rhomboids','Erector Spinae','Glutes'],steps:['Set barbell in rack at knee height.','Grip just outside legs, brace hard.','Drive hips forward and stand tall.','Lower bar back to pins with control.'],tip:'Rack pulls overload the top portion of the deadlift — builds massive traps and upper back thickness.'},
+      {id:'b10',name:'Weighted Pull-Up',emoji:'🧗',equip:'Dip Belt',sets:4,reps:'6–8',rest:'90s',duration:30,img:IMG.pull_up,muscles:['Latissimus Dorsi','Biceps','Core'],steps:['Attach weight to dip belt.','Dead hang start.','Pull explosively to chin over bar.','Lower under complete control.'],tip:'Adding weight to pull-ups is the fastest way to build back thickness and strength.'},
+    ]
+  },
+  shoulders:{
+    Beginner:[
+      {id:'s1',name:'DB Shoulder Press',emoji:'💪',equip:'Dumbbells',sets:3,reps:'12',rest:'75s',duration:30,img:IMG.shoulder,muscles:['Anterior Deltoid','Medial Deltoid','Triceps'],steps:['Sit on bench, dumbbells at shoulder level.','Press dumbbells overhead in slight arc.','Don\'t fully lock elbows — keep tension.','Lower slowly back to shoulder height.'],tip:'Dumbbells allow a more natural movement pattern. Great for fixing shoulder imbalances.'},
+      {id:'s2',name:'Lateral Raise',emoji:'🦅',equip:'Dumbbells',sets:4,reps:'15–20',rest:'60s',duration:25,img:IMG.shoulder,muscles:['Medial Deltoid','Supraspinatus'],steps:['Stand with dumbbells at sides.','Raise arms out to sides to shoulder height.','Lead with elbows, slight forward tilt.','Lower slowly — the eccentric builds muscle.'],tip:'Use lighter weight than your ego wants. Your pinky should be slightly higher than your thumb at the top.'},
+      {id:'s3',name:'Front Raise',emoji:'⬆️',equip:'Dumbbells',sets:3,reps:'12–15',rest:'60s',duration:20,img:IMG.shoulder,muscles:['Anterior Deltoid','Upper Pectoralis'],steps:['Stand holding dumbbells in front of thighs.','Raise both arms straight in front to shoulder height.','Keep a slight bend in the elbow.','Lower slowly.'],tip:'Alternate arms if you lack shoulder mobility. Control the descent for max tension.'},
+      {id:'s4',name:'Shrugs',emoji:'🤷',equip:'Dumbbells',sets:4,reps:'15',rest:'60s',duration:20,img:IMG.shoulder,muscles:['Upper Trapezius','Levator Scapulae'],steps:['Hold dumbbells at sides.','Elevate shoulders straight up toward ears.','Hold at top for 1 second.','Lower slowly, getting a full stretch at the bottom.'],tip:'Don\'t roll your shoulders — this adds no benefit and risks injury. Straight up and down only.'},
+      {id:'s5',name:'Band Pull-Apart',emoji:'↔️',equip:'Resistance Band',sets:3,reps:'20',rest:'30s',duration:15,img:IMG.row,muscles:['Rear Deltoid','Rhomboids','Rotator Cuff'],steps:['Hold band in front at chest height.','Pull band apart until arms fully extended.','Squeeze shoulder blades at the end.','Control return to start.'],tip:'Do 100 of these a day as prehab. This simple exercise prevents most shoulder injuries.'},
+    ],
+    Intermediate:[
+      {id:'si1',name:'Seated DB Press',emoji:'🪑',equip:'Dumbbells',sets:4,reps:'10–12',rest:'75s',duration:30,img:IMG.shoulder,muscles:['All Deltoid Heads','Triceps'],steps:['Sit upright, no back support.','Press from shoulder height to overhead.','Neutral spine throughout.','Lower with control.'],tip:'No back support forces your core to stabilize — more muscle activation overall.'},
+      {id:'si2',name:'Cable Lateral Raise',emoji:'🔗',equip:'Cable Machine',sets:4,reps:'15',rest:'60s',duration:25,img:IMG.shoulder,muscles:['Medial Deltoid'],steps:['Stand sideways to cable, handle at hip level.','Raise arm up and out to shoulder height.','Keep a slight elbow bend.','Slowly lower against the cable tension.'],tip:'Cables maintain tension at the bottom of the movement — dumbbells don\'t. This is why cables build better side delts.'},
+      {id:'si3',name:'Rear Delt Fly',emoji:'🦅',equip:'Dumbbells',sets:3,reps:'15–20',rest:'60s',duration:20,img:IMG.shoulder,muscles:['Rear Deltoid','Rhomboids'],steps:['Hinge forward 45 degrees.','Raise arms out to sides.','Lead with elbows.','Squeeze rear delts at top.'],tip:'Keep your chest up and squeeze at the top of every rep. Most people\'s weakest deltoid head.'},
+      {id:'si4',name:'Upright Row',emoji:'⬆️',equip:'Barbell',sets:3,reps:'12',rest:'75s',duration:25,img:IMG.shoulder,muscles:['Medial Deltoid','Traps','Biceps'],steps:['Overhand grip on barbell, shoulder-width.','Pull bar up along body to chin level.','Elbows stay higher than wrists.','Lower with control.'],tip:'Use wider grip to protect shoulders. Stop at shoulder height if you feel impingement.'},
+      {id:'si5',name:'Plate Front Raise',emoji:'⭕',equip:'Weight Plate',sets:3,reps:'12',rest:'60s',duration:20,img:IMG.shoulder,muscles:['Anterior Deltoid','Upper Chest'],steps:['Hold weight plate with both hands at 9 and 3.','Raise plate straight in front to eye level.','Keep arms nearly straight.','Lower slowly.'],tip:'The neutral hand position with a plate feels more natural and reduces shoulder stress.'},
+    ],
+    Advanced:[
+      {id:'s6',name:'Overhead Press',emoji:'🏋️',equip:'Barbell',sets:4,reps:'5–8',rest:'120s',duration:40,img:IMG.shoulder,muscles:['Anterior Deltoid','Medial Deltoid','Triceps'],steps:['Stand with barbell at collarbone, grip just outside shoulders.','Brace core, squeeze glutes and press bar overhead.','Lock out elbows at the top.','Lower bar back to collarbone with control.'],tip:'Press in a slight arc — bar goes slightly forward then back. Tuck chin on the way up.'},
+      {id:'s7',name:'Arnold Press',emoji:'🔄',equip:'Dumbbells',sets:3,reps:'10–12',rest:'75s',duration:30,img:IMG.shoulder,muscles:['All Three Deltoid Heads','Triceps'],steps:['Hold dumbbells in front of face, palms facing you.','As you press up, rotate palms forward.','Fully press to top, arms overhead.','Reverse the rotation as you lower.'],tip:'Named after Arnold Schwarzenegger. The rotation hits all three heads of the deltoid in one movement.'},
+      {id:'s8',name:'Push Press',emoji:'🚀',equip:'Barbell',sets:4,reps:'6–8',rest:'90s',duration:35,img:IMG.shoulder,muscles:['Shoulders','Triceps','Legs','Core'],steps:['Barbell at collarbone, slight knee bend.','Explosively extend legs to drive bar overhead.','Lock out fully at top.','Lower under control.'],tip:'The leg drive allows 20–30% more weight than strict press — builds raw pressing power.'},
+      {id:'s9',name:'Face Pull with Rotation',emoji:'🔄',equip:'Cable Machine',sets:3,reps:'15',rest:'60s',duration:20,img:IMG.row,muscles:['Rear Deltoid','External Rotators','Rhomboids'],steps:['Set rope at eye level.','Pull to face and externally rotate.','At end, hands should be by ears palms forward.','Squeeze rear delts and external rotators.'],tip:'The external rotation makes this one of the best shoulder health exercises available.'},
+      {id:'s10',name:'Z Press',emoji:'💺',equip:'Barbell',sets:3,reps:'8',rest:'90s',duration:25,img:IMG.shoulder,muscles:['Shoulders','Triceps','Core','Hip Mobility'],steps:['Sit on floor with legs straight in front.','Hold barbell or dumbbells at shoulders.','Press overhead with no leg drive possible.','Lower slowly to shoulders.'],tip:'Sitting eliminates any leg help and demands tremendous core bracing. Humbling weight, high reward.'},
+    ]
+  },
+  legs:{
+    Beginner:[
+      {id:'l1',name:'Goblet Squat',emoji:'🏆',equip:'Dumbbell',sets:3,reps:'15',rest:'75s',duration:25,img:IMG.squat,muscles:['Quadriceps','Glutes','Core'],steps:['Hold dumbbell vertically at chest level.','Feet shoulder-width, toes slightly out.','Squat down keeping torso upright.','Push knees out as you squat.','Drive through heels to stand.'],tip:'The goblet squat teaches you to stay upright. Perfect for learning squat mechanics before barbell.'},
+      {id:'l2',name:'Leg Press',emoji:'🦵',equip:'Machine',sets:4,reps:'12–15',rest:'75s',duration:35,img:IMG.squat,muscles:['Quadriceps','Glutes','Hamstrings'],steps:['Sit in machine with feet shoulder-width on platform.','Lower platform until knees are at 90 degrees.','Press back up without locking knees.','Don\'t let lower back lift off the pad.'],tip:'Higher foot placement = more glutes. Lower foot placement = more quads. Experiment!'},
+      {id:'l3',name:'Walking Lunges',emoji:'🚶',equip:'Bodyweight',sets:3,reps:'12/leg',rest:'75s',duration:25,img:IMG.lunge,muscles:['Quadriceps','Glutes','Hamstrings','Balance'],steps:['Stand tall, take a large step forward.','Lower back knee toward floor.','Push through front heel to step into next lunge.','Keep torso upright throughout.'],tip:'Add dumbbells only once you can do 20/leg with perfect form.'},
+      {id:'l4',name:'Step-Ups',emoji:'🪜',equip:'Bodyweight',sets:3,reps:'12/leg',rest:'60s',duration:25,img:IMG.lunge,muscles:['Quadriceps','Glutes','Balance'],steps:['Stand facing a bench or box.','Step up with one foot, drive through that heel.','Bring other foot up to meet it.','Step back down and repeat.'],tip:'Focus on the working leg — avoid pushing off with the rear leg. This makes it much more effective.'},
+      {id:'l5',name:'Calf Raise',emoji:'👣',equip:'Bodyweight',sets:4,reps:'20–25',rest:'60s',duration:20,img:IMG.lunge,muscles:['Gastrocnemius','Soleus'],steps:['Stand on edge of step with heels hanging off.','Lower heels below platform for full stretch.','Rise up on toes as high as possible.','Hold at top for 1 second, lower slowly.'],tip:'Calves need variety — do some sets toes in, out, and straight. Slow tempo is key.'},
+    ],
+    Intermediate:[
+      {id:'li1',name:'Barbell Squat',emoji:'🏋️',equip:'Barbell',sets:4,reps:'10–12',rest:'90s',duration:40,img:IMG.squat,muscles:['Quadriceps','Glutes','Hamstrings','Core'],steps:['Bar on upper traps, feet shoulder-width.','Brace core, big breath.','Squat until thighs parallel.','Drive through heels to stand.','Chest up throughout.'],tip:'Record yourself — most people don\'t squat as deep as they think. Hit parallel every rep.'},
+      {id:'li2',name:'Romanian Deadlift',emoji:'🏗️',equip:'Barbell',sets:4,reps:'10–12',rest:'90s',duration:35,img:IMG.deadlift,muscles:['Hamstrings','Glutes','Erector Spinae'],steps:['Stand with bar, push hips back.','Keep bar close to legs.','Lower until deep hamstring stretch.','Drive hips forward to return.'],tip:'Push your hips BACK — this is a hip hinge, not a squat. Feel it in the back of your thighs.'},
+      {id:'li3',name:'Dumbbell Lunge',emoji:'🏋️',equip:'Dumbbells',sets:3,reps:'12/leg',rest:'75s',duration:30,img:IMG.lunge,muscles:['Quadriceps','Glutes','Hamstrings'],steps:['Hold dumbbells at sides.','Take large step forward.','Lower rear knee to just above floor.','Push through front heel to return.'],tip:'The dumbbells add load while keeping the movement natural. Focus on the front leg doing all the work.'},
+      {id:'li4',name:'Leg Extension',emoji:'⚙️',equip:'Machine',sets:3,reps:'15',rest:'60s',duration:25,img:IMG.squat,muscles:['Quadriceps'],steps:['Sit in machine, pad against lower leg.','Extend legs to full lockout.','Squeeze quads hard at top.','Lower slowly — 3 second negative.'],tip:'Pause at the top and squeeze — this isolation finisher gives quads that defined look.'},
+      {id:'li5',name:'Leg Curl',emoji:'🦿',equip:'Machine',sets:3,reps:'12–15',rest:'60s',duration:25,img:IMG.deadlift,muscles:['Hamstrings','Glutes'],steps:['Lie face down, pad against ankles.','Curl legs up toward glutes.','Squeeze hamstrings at top.','Lower slowly with full control.'],tip:'Point toes for more hamstring, flex toes for more calf involvement. Mix it up.'},
+    ],
+    Advanced:[
+      {id:'l6',name:'Back Squat',emoji:'🏋️',equip:'Barbell',sets:4,reps:'5–8',rest:'180s',duration:50,img:IMG.squat,muscles:['Quadriceps','Glutes','Hamstrings','Core'],steps:['Bar rests on upper traps. Feet shoulder-width, toes slightly out.','Brace core and take a big breath.','Squat until thighs are at least parallel.','Drive through heels to stand.','Keep knees tracking over toes.'],tip:'Video yourself from the side to check depth and spine position regularly.'},
+      {id:'l7',name:'Romanian Deadlift',emoji:'🏗️',equip:'Barbell',sets:4,reps:'8–10',rest:'90s',duration:40,img:IMG.deadlift,muscles:['Hamstrings','Glutes','Erector Spinae'],steps:['Stand with bar, push hips back and hinge forward.','Keep bar close to legs as you lower.','Lower until you feel deep hamstring stretch.','Drive hips forward to return to stand.'],tip:'Push your hips BACK — this is a hip hinge, not a squat. Feel it in the back of your thighs.'},
+      {id:'l8',name:'Bulgarian Split Squat',emoji:'🇧🇬',equip:'Dumbbells',sets:3,reps:'10/leg',rest:'90s',duration:35,img:IMG.lunge,muscles:['Quadriceps','Glutes','Hamstrings','Balance'],steps:['Place rear foot on bench behind you.','Hold dumbbells at sides.','Lower front knee until thigh is parallel.','Drive through front heel to rise.'],tip:'Put your ego aside — use very light weight to start. These are incredibly humbling.'},
+      {id:'l9',name:'Hip Thrust',emoji:'🍑',equip:'Barbell',sets:4,reps:'12–15',rest:'75s',duration:35,img:IMG.hip_thrust,muscles:['Gluteus Maximus','Hamstrings','Core'],steps:['Sit with upper back against bench, barbell across hips.','Feet flat on floor, shoulder-width.','Drive hips up until body is parallel to floor.','Squeeze glutes hard at the top.'],tip:'THE best glute exercise — nothing else comes close for glute activation. Use a pad for comfort!'},
+      {id:'l10',name:'Hack Squat',emoji:'⚙️',equip:'Machine',sets:4,reps:'10–12',rest:'90s',duration:35,img:IMG.squat,muscles:['Quadriceps','Glutes','Hamstrings'],steps:['Position shoulder pads on shoulders.','Place feet shoulder-width on low platform.','Lower until thighs pass parallel.','Drive back up through heels.'],tip:'Takes spinal loading out of the equation — great for hitting quads heavy and safely.'},
+    ]
+  },
+  abs:{
+    Beginner:[
+      {id:'a1',name:'Plank',emoji:'📏',equip:'Bodyweight',sets:3,reps:'45 sec',rest:'60s',duration:15,img:IMG.plank,muscles:['Transverse Abdominis','Obliques','Glutes','Shoulders'],steps:['Place forearms on floor, elbows under shoulders.','Raise body into straight line from head to heels.','Squeeze glutes and brace core hard.','Hold without letting hips sag or pike.'],tip:'Quality over time. 30 sec with perfect form beats 2 min with a sagging core.'},
+      {id:'a2',name:'Crunches',emoji:'🔄',equip:'Bodyweight',sets:3,reps:'20–25',rest:'60s',duration:15,img:IMG.plank,muscles:['Rectus Abdominis','Obliques'],steps:['Lie on back, knees bent, hands behind head.','Curl shoulders toward knees — NOT knees toward shoulders.','Squeeze abs at the top.','Lower slowly without resting head on floor.'],tip:'Chin should have a fist\'s distance from chest. If you\'re pulling on your neck, put hands on chest.'},
+      {id:'a3',name:'Bicycle Crunch',emoji:'🚲',equip:'Bodyweight',sets:3,reps:'20/side',rest:'60s',duration:15,img:IMG.plank,muscles:['Rectus Abdominis','Obliques'],steps:['Lie on back, hands behind head.','Bring opposite elbow to opposite knee.','Keep other leg extended straight.','Alternate in a smooth controlled rhythm.'],tip:'Slow bicycle crunches with full rotation beat fast sloppy ones every time.'},
+      {id:'a4',name:'Dead Bug',emoji:'🐛',equip:'Bodyweight',sets:3,reps:'10/side',rest:'60s',duration:15,img:IMG.plank,muscles:['Transverse Abdominis','Obliques','Lower Back'],steps:['Lie on back, arms to ceiling, knees at 90°.','Lower opposite arm and leg toward floor.','Keep lower back pressed against floor.','Return and repeat other side.'],tip:'The trick is keeping your lower back FLAT. If it arches, your range is too big — shorten it.'},
+      {id:'a5',name:'Mountain Climbers',emoji:'⛰️',equip:'Bodyweight',sets:3,reps:'30 sec',rest:'60s',duration:12,img:IMG.plank,muscles:['Core','Shoulders','Hip Flexors','Cardiovascular'],steps:['Start in push-up position.','Drive one knee toward chest.','Quickly switch legs.','Maintain flat back throughout.'],tip:'Keep hips DOWN — not bouncing. Start slower than you think to maintain form.'},
+    ],
+    Intermediate:[
+      {id:'ai1',name:'Hanging Knee Raise',emoji:'🏋️',equip:'Pull-Up Bar',sets:3,reps:'15',rest:'75s',duration:20,img:IMG.pull_up,muscles:['Lower Abdominals','Hip Flexors','Obliques'],steps:['Hang from pull-up bar.','Draw knees up to chest.','Tilt pelvis under at top.','Lower slowly with control.'],tip:'The pelvic tilt at the top is what makes this an abs exercise — not just a hip flexor exercise.'},
+      {id:'ai2',name:'Russian Twist',emoji:'🌀',equip:'Dumbbell',sets:3,reps:'20/side',rest:'60s',duration:15,img:IMG.plank,muscles:['Obliques','Rectus Abdominis'],steps:['Sit with knees bent, lean back 45 degrees.','Hold weight with both hands.','Rotate side to side, touching weight to floor each side.','Feet can be raised for more difficulty.'],tip:'Control the rotation — go slow and feel each oblique working.'},
+      {id:'ai3',name:'Ab Rollout (Kneeling)',emoji:'⚙️',equip:'Ab Wheel',sets:3,reps:'8–10',rest:'90s',duration:20,img:IMG.plank,muscles:['Rectus Abdominis','Transverse Abdominis'],steps:['Kneel with ab wheel in front.','Roll forward as far as controlled.','Pull back using abs only.','Hips should never drop.'],tip:'Only go as far as you can maintain a neutral spine. Build up range over weeks.'},
+      {id:'ai4',name:'Plank Variations',emoji:'📏',equip:'Bodyweight',sets:3,reps:'45 sec each',rest:'60s',duration:20,img:IMG.plank,muscles:['Core','Obliques','Shoulders'],steps:['Side plank — balance on one forearm and foot.','Reverse plank — hands behind, face up.','Plank with leg raise — alternate legs.','Plank with shoulder tap — alternate touches.'],tip:'Variety challenges your core from all angles. Progress from static to dynamic holds.'},
+      {id:'ai5',name:'V-Ups',emoji:'⚡',equip:'Bodyweight',sets:3,reps:'15',rest:'75s',duration:15,img:IMG.plank,muscles:['Rectus Abdominis','Hip Flexors'],steps:['Lie flat, arms overhead.','Simultaneously raise arms and legs to meet in the middle.','Touch toes at the top.','Lower slowly with control.'],tip:'If too hard, bend knees. This is a full abs contraction — squeeze hard at the top.'},
+    ],
+    Advanced:[
+      {id:'a6',name:'Ab Wheel Rollout',emoji:'⚙️',equip:'Ab Wheel',sets:3,reps:'10–12',rest:'90s',duration:20,img:IMG.plank,muscles:['Rectus Abdominis','Transverse Abdominis','Lats'],steps:['Kneel with ab wheel in front.','Roll forward as far as you can control.','Stop before hips drop.','Pull back using abs to return.'],tip:'One of the hardest core exercises. Start with just 5 reps and build up.'},
+      {id:'a7',name:'Hanging Leg Raise',emoji:'🏋️',equip:'Pull-Up Bar',sets:3,reps:'12–15',rest:'75s',duration:20,img:IMG.pull_up,muscles:['Lower Abdominals','Hip Flexors','Obliques'],steps:['Hang from pull-up bar with straight arms.','Draw knees (or legs) up toward chest.','Round lower back at the top for full ab contraction.','Lower slowly and controlled.'],tip:'Tilt your pelvis under at the top — this makes it an ab exercise rather than just hip flexion.'},
+      {id:'a8',name:'Cable Crunch',emoji:'⚡',equip:'Cable Machine',sets:3,reps:'15–20',rest:'75s',duration:20,img:IMG.row,muscles:['Rectus Abdominis','Obliques'],steps:['Kneel at cable machine with rope attachment.','Pull rope to sides of head.','Crunch torso down toward floor.','Focus on rounding the spine — don\'t hip flex.'],tip:'Think about bringing ribs to hips. This is an ab crunch, not a bow.'},
+      {id:'a9',name:'Dragon Flag',emoji:'🐉',equip:'Bench',sets:3,reps:'5–8',rest:'90s',duration:20,img:IMG.plank,muscles:['Rectus Abdominis','Lower Back','Hip Flexors'],steps:['Lie on bench, grip behind head.','Raise entire body to vertical on shoulders.','Lower straight body as one rigid unit.','Only upper back stays in contact with bench.'],tip:'Invented by Bruce Lee. One of the most challenging core exercises — build up with tuck version first.'},
+      {id:'a10',name:'L-Sit',emoji:'📐',equip:'Parallel Bars',sets:3,reps:'15–20 sec',rest:'90s',duration:15,img:IMG.pull_up,muscles:['Core','Hip Flexors','Triceps','Lats'],steps:['Support yourself on bars or floor.','Legs raised to 90 degrees, held straight.','Arms fully extended.','Hold without letting hips tilt.'],tip:'Start with tuck L-sit (knees bent). Builds incredible core and pressing strength.'},
+    ]
+  },
+  arms:{
+    Beginner:[
+      {id:'ar1',name:'Dumbbell Curl',emoji:'💪',equip:'Dumbbells',sets:3,reps:'12–15',rest:'60s',duration:20,img:IMG.curl,muscles:['Biceps Brachii','Brachialis'],steps:['Stand with dumbbells at arms\' length, palms forward.','Curl toward shoulders keeping upper arms still.','Squeeze biceps hard at the top.','Lower slowly under control.'],tip:'Keep elbows pinned to your sides — no swinging! Full range from full extension to full contraction.'},
+      {id:'ar2',name:'Hammer Curl',emoji:'🔨',equip:'Dumbbells',sets:3,reps:'12',rest:'60s',duration:20,img:IMG.curl,muscles:['Brachialis','Brachioradialis','Biceps'],steps:['Hold dumbbells with neutral grip (palms facing in).','Curl up while maintaining neutral grip.','Squeeze at top.','Lower slowly.'],tip:'Hammer curls build the brachialis which pushes biceps up — great for arm thickness.'},
+      {id:'ar3',name:'Tricep Pushdown',emoji:'⬇️',equip:'Cable Machine',sets:4,reps:'12–15',rest:'60s',duration:25,img:IMG.cable,muscles:['Triceps Brachii','Anconeus'],steps:['Stand at cable machine with rope or bar.','Keep elbows tucked at sides throughout.','Push attachment down until arms fully extended.','Return slowly, keeping elbows pinned.'],tip:'Don\'t let your elbows flare. If they move forward, reduce weight and isolate properly.'},
+      {id:'ar4',name:'Overhead Tricep Extension',emoji:'☝️',equip:'Dumbbell',sets:3,reps:'12–15',rest:'60s',duration:20,img:IMG.shoulder,muscles:['Long Head Tricep','Medial Tricep'],steps:['Hold dumbbell overhead with both hands.','Lower behind head by bending elbows.','Extend arms back overhead to start.','Keep elbows pointing forward.'],tip:'This stretches the long head of the tricep under load — best way to build that horseshoe shape.'},
+      {id:'ar5',name:'Reverse Curl',emoji:'🔄',equip:'Barbell',sets:3,reps:'12',rest:'60s',duration:20,img:IMG.curl,muscles:['Brachioradialis','Brachialis','Forearms'],steps:['Overhand (pronated) grip on barbell.','Curl as normal, keeping wrists neutral.','Full range of motion.','Lower slowly.'],tip:'Reverse curls build forearms — adds thickness and improves grip strength significantly.'},
+    ],
+    Intermediate:[
+      {id:'ari1',name:'Incline DB Curl',emoji:'📐',equip:'Dumbbells',sets:3,reps:'12',rest:'60s',duration:25,img:IMG.curl,muscles:['Biceps Brachii','Long Head Bicep'],steps:['Lie back on incline bench (45–60°).','Dumbbells hang straight down.','Curl up without swinging.','Feel the stretch at the bottom.'],tip:'The incline position puts the long head on a full stretch — best for building bicep peaks.'},
+      {id:'ari2',name:'Concentration Curl',emoji:'🎯',equip:'Dumbbell',sets:3,reps:'12/arm',rest:'60s',duration:20,img:IMG.curl,muscles:['Biceps Brachii','Brachialis'],steps:['Sit on bench, elbow braced on inner thigh.','Curl dumbbell up with complete isolation.','Squeeze bicep hard at top.','Full extension at the bottom.'],tip:'Arnold\'s favorite for peak development. The elbow brace removes all cheating.'},
+      {id:'ari3',name:'Tricep Kickback',emoji:'🦵',equip:'Dumbbells',sets:3,reps:'15/arm',rest:'60s',duration:20,img:IMG.shoulder,muscles:['Triceps Brachii','Lateral Head'],steps:['Hinge forward 45°, upper arm parallel to floor.','Extend arm straight back.','Squeeze tricep at full extension.','Return slowly to 90°.'],tip:'Only works at full extension — squeeze hard and hold for 1 second.'},
+      {id:'ari4',name:'EZ-Bar Curl',emoji:'〰️',equip:'EZ-Bar',sets:4,reps:'10–12',rest:'75s',duration:25,img:IMG.curl,muscles:['Biceps Brachii','Brachialis'],steps:['Hold EZ-bar with semi-supinated grip.','Curl to shoulder level.','Squeeze and lower slowly.','Elbows stay pinned.'],tip:'The EZ-bar angles reduce wrist strain — you can lift heavier than with a straight bar comfortably.'},
+      {id:'ari5',name:'Cable Curl',emoji:'🔗',equip:'Cable Machine',sets:3,reps:'15',rest:'60s',duration:20,img:IMG.cable,muscles:['Biceps Brachii'],steps:['Stand at cable, bar attachment at lowest position.','Curl bar up keeping elbows at sides.','Squeeze at top.','The cable maintains tension at the bottom unlike dumbbells.'],tip:'End with cable curls — the constant tension at both ends of the movement is unique to cables.'},
+    ],
+    Advanced:[
+      {id:'ar6',name:'Barbell Curl',emoji:'🏋️',equip:'Barbell',sets:4,reps:'8–10',rest:'75s',duration:25,img:IMG.curl,muscles:['Biceps Brachii','Brachialis'],steps:['Stand with barbell at arms\' length, underhand grip.','Curl bar toward shoulders keeping upper arms still.','Squeeze biceps hard at the top.','Lower slowly — 3 second negative.'],tip:'Full ROM from full extension to full contraction. No swinging — ever.'},
+      {id:'ar7',name:'Preacher Curl',emoji:'🙏',equip:'Barbell',sets:3,reps:'10–12',rest:'60s',duration:20,img:IMG.curl,muscles:['Biceps Brachii','Lower Bicep Peak'],steps:['Sit at preacher bench, upper arms on pad.','Lower weight until arms almost fully extended.','Curl up until biceps fully contracted.','Never lift arms off the pad.'],tip:'The preacher bench eliminates cheating. Humbling with weight but exceptional for lower bicep peak.'},
+      {id:'ar8',name:'Skull Crusher',emoji:'💀',equip:'Barbell',sets:3,reps:'10–12',rest:'75s',duration:25,img:IMG.bench,muscles:['Triceps Brachii','Long Head Tricep'],steps:['Lie on bench with EZ-bar over chest.','Keep upper arms perpendicular to floor.','Lower bar toward forehead bending only elbows.','Extend arms back to start.'],tip:'The name says it all — don\'t lose control! Go lighter and prioritize elbow tracking.'},
+      {id:'ar9',name:'Close-Grip Bench Press',emoji:'🏋️',equip:'Barbell',sets:4,reps:'8–10',rest:'75s',duration:30,img:IMG.bench,muscles:['Triceps Brachii','Anterior Deltoid','Inner Chest'],steps:['Lie on bench, grip bar shoulder-width or just inside.','Lower bar to lower chest keeping elbows close.','Press back up focusing on tricep squeeze.','Keep wrists aligned with forearms.'],tip:'The king of tricep mass builders — you can load heavy and effectively overload the triceps.'},
+      {id:'ar10',name:'21s Curl',emoji:'2️⃣',equip:'Barbell',sets:3,reps:'21',rest:'90s',duration:20,img:IMG.curl,muscles:['Biceps Brachii','Brachialis'],steps:['7 reps from bottom to halfway.','7 reps from halfway to top.','7 reps full range of motion.','No rest between the three segments.'],tip:'This hits the bicep at every point in its strength curve. Arnold\'s secret weapon for bicep peaks.'},
+    ]
+  }
+};
+
+// ── 5-DAY PLAN ──
+const FIVE_DAY_PLAN = {
+  Beginner:[
+    {day:1,name:'CHEST + TRICEPS',dayName:'Monday',emoji:'💪',duration:45,exercises:[
+      {ref:'c1',sets:'3×15',note:'Focus on form'},{ref:'c2',sets:'3×12',note:'Warm up the chest'},
+      {ref:'c3',sets:'3×12',note:'Stretch and squeeze'},{ref:'ar3',sets:'3×15',note:'Burn the triceps'},
+      {ref:'ar4',sets:'3×12',note:'Full range of motion'},{ref:'c5',sets:'3×15',note:'Finish with cable isolation'},
+    ]},
+    {day:2,name:'BACK + BICEPS',dayName:'Tuesday',emoji:'🏗️',duration:45,exercises:[
+      {ref:'b1',sets:'3×12',note:'Full lat extension'},{ref:'b2',sets:'3×12',note:'Squeeze shoulder blades'},
+      {ref:'b3',sets:'3×12',note:'Each side separately'},{ref:'ar1',sets:'3×12',note:'Strict form only'},
+      {ref:'ar2',sets:'3×12',note:'Neutral grip'},{ref:'b5',sets:'3×20',note:'Shoulder health'},
+    ]},
+    {day:3,name:'LEGS',dayName:'Wednesday',emoji:'🦵',duration:50,exercises:[
+      {ref:'l1',sets:'3×15',note:'Learn the pattern'},{ref:'l2',sets:'4×12',note:'Control the weight'},
+      {ref:'l3',sets:'3×12',note:'Both legs equally'},{ref:'l4',sets:'3×12',note:'Drive through heel'},
+      {ref:'l5',sets:'4×20',note:'Full range, slow tempo'},
+    ]},
+    {day:4,name:'SHOULDERS + ABS',dayName:'Thursday',emoji:'🦅',duration:45,exercises:[
+      {ref:'s1',sets:'3×12',note:'Press overhead slowly'},{ref:'s2',sets:'4×15',note:'Light weight, feel it'},
+      {ref:'s3',sets:'3×12',note:'Control the descent'},{ref:'a1',sets:'3×45s',note:'Perfect plank position'},
+      {ref:'a2',sets:'3×20',note:'Slow and controlled'},{ref:'a3',sets:'3×20',note:'Full rotation each rep'},
+    ]},
+    {day:5,name:'ARMS + CORE',dayName:'Friday',emoji:'💥',duration:40,exercises:[
+      {ref:'ar1',sets:'3×12',note:'Strict curls'},{ref:'ar2',sets:'3×12',note:'Build the brachialis'},
+      {ref:'ar3',sets:'3×15',note:'Isolate the triceps'},{ref:'a4',sets:'3×10',note:'Back flat at all times'},
+      {ref:'a5',sets:'3×30s',note:'Drive the knees'},{ref:'s4',sets:'4×15',note:'Pause at top'},
+    ]},
+  ],
+  Intermediate:[
+    {day:1,name:'CHEST + TRICEPS',dayName:'Monday',emoji:'💪',duration:55,exercises:[
+      {ref:'ci1',sets:'4×10',note:'Full range DB press'},{ref:'ci2',sets:'4×10',note:'Upper chest focus'},
+      {ref:'ci5',sets:'3×12',note:'Crossover squeeze'},{ref:'ari3',sets:'3×15',note:'Kickback isolation'},
+      {ref:'ar4',sets:'3×12',note:'Long head stretch'},{ref:'ci4',sets:'3×15',note:'Pec deck burnout'},
+    ]},
+    {day:2,name:'BACK + BICEPS',dayName:'Tuesday',emoji:'🏗️',duration:55,exercises:[
+      {ref:'bi1',sets:'4×8',note:'Work toward unassisted'},{ref:'bi2',sets:'4×10',note:'45° hinge angle'},
+      {ref:'bi3',sets:'4×12',note:'Chest supported, strict'},{ref:'ari1',sets:'3×12',note:'Incline for peak'},
+      {ref:'ari4',sets:'3×10',note:'EZ-bar for wrists'},{ref:'bi5',sets:'3×15',note:'Straight arm pulldown'},
+    ]},
+    {day:3,name:'LEGS',dayName:'Wednesday',emoji:'🦵',duration:60,exercises:[
+      {ref:'li1',sets:'4×10',note:'Hit parallel every rep'},{ref:'li2',sets:'4×10',note:'Hip hinge, feel hamstrings'},
+      {ref:'li3',sets:'3×12',note:'Drive through front heel'},{ref:'li4',sets:'3×15',note:'Squeeze at lockout'},
+      {ref:'li5',sets:'3×12',note:'3 second negative'},
+    ]},
+    {day:4,name:'SHOULDERS + ABS',dayName:'Thursday',emoji:'🦅',duration:55,exercises:[
+      {ref:'si1',sets:'4×10',note:'Seated no back support'},{ref:'si2',sets:'4×15',note:'Cable for constant tension'},
+      {ref:'si3',sets:'3×15',note:'Rear delt emphasis'},{ref:'ai1',sets:'3×15',note:'Pelvic tilt at top'},
+      {ref:'ai2',sets:'3×20',note:'Oblique rotation'},{ref:'ai5',sets:'3×15',note:'V-up squeeze'},
+    ]},
+    {day:5,name:'ARMS + CORE',dayName:'Friday',emoji:'💥',duration:50,exercises:[
+      {ref:'ari1',sets:'3×12',note:'Incline for peak'},{ref:'ari2',sets:'3×12',note:'Concentration isolation'},
+      {ref:'ari4',sets:'4×10',note:'EZ-bar mass builder'},{ref:'ari3',sets:'3×15',note:'Tricep kickbacks'},
+      {ref:'ai3',sets:'3×8',note:'Ab wheel progress'},{ref:'ai4',sets:'3×45s',note:'Plank variations'},
+    ]},
+  ],
+  Advanced:[
+    {day:1,name:'CHEST + TRICEPS',dayName:'Monday',emoji:'💪',duration:65,exercises:[
+      {ref:'c6',sets:'4×6',note:'Progressive overload'},{ref:'c7',sets:'4×10',note:'30° incline is optimal'},
+      {ref:'c8',sets:'4×8',note:'Lean forward for chest'},{ref:'ar8',sets:'3×10',note:'Control the eccentric'},
+      {ref:'ar9',sets:'4×8',note:'Heavy and strict'},{ref:'c4',sets:'3×15',note:'Final isolation burn'},
+    ]},
+    {day:2,name:'BACK + BICEPS',dayName:'Tuesday',emoji:'🏗️',duration:65,exercises:[
+      {ref:'b6',sets:'4×5',note:'King of exercises'},{ref:'b7',sets:'4×8',note:'Full dead hang each rep'},
+      {ref:'b8',sets:'4×6',note:'45° torso angle'},{ref:'b9',sets:'4×5',note:'Rack pull overload'},
+      {ref:'ar7',sets:'3×10',note:'Arms stay on pad'},{ref:'ar6',sets:'4×8',note:'Strict 3s negative'},
+    ]},
+    {day:3,name:'LEGS',dayName:'Wednesday',emoji:'🦵',duration:70,exercises:[
+      {ref:'l6',sets:'4×5',note:'Depth is non-negotiable'},{ref:'l7',sets:'4×8',note:'Hip hinge, feel hamstrings'},
+      {ref:'l8',sets:'3×10',note:'Each leg separately'},{ref:'l9',sets:'4×12',note:'Squeeze glutes at top'},
+      {ref:'l10',sets:'4×10',note:'Knees out all the way'},
+    ]},
+    {day:4,name:'SHOULDERS + ABS',dayName:'Thursday',emoji:'🦅',duration:60,exercises:[
+      {ref:'s6',sets:'4×6',note:'Strict military press'},{ref:'s7',sets:'3×10',note:'Hit all three heads'},
+      {ref:'s8',sets:'3×8',note:'Push press power'},{ref:'a6',sets:'3×10',note:'Slow and controlled'},
+      {ref:'a7',sets:'3×15',note:'Tilt pelvis at top'},{ref:'a8',sets:'3×15',note:'Round the spine'},
+    ]},
+    {day:5,name:'ARMS + POWER',dayName:'Friday',emoji:'💥',duration:55,exercises:[
+      {ref:'ar6',sets:'4×8',note:'Heavy strict curl'},{ref:'ar7',sets:'3×10',note:'Best peak builder'},
+      {ref:'ar10',sets:'3×21',note:'21s — feel the burn'},{ref:'ar8',sets:'3×10',note:'Control toward forehead'},
+      {ref:'ar9',sets:'4×8',note:'Heavy close grip'},{ref:'s9',sets:'3×15',note:'Shoulder health'},
+    ]},
+  ]
+};
+
+// ══════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════
+let currentUser = null;
+let currentLevel = 'Beginner';
+let currentBodyPart = 'chest';
+let currentExercise = null;
+let currentPlanDay = 0;
+let currentPlanLevel = 'Beginner';
+let fromPage = 'home';
+let workoutLog = [];
+let completedDays = {};
+let aiMessages = [];
+let apiKey = '';
+
+// ══════════════════════════════════════════════
+//  AUTH
+// ══════════════════════════════════════════════
+function switchAuthTab(tab){
+  document.querySelectorAll('.auth-tab').forEach((t,i)=>t.classList.toggle('active',i===(tab==='login'?0:1)));
+  document.getElementById('login-form').style.display = tab==='login'?'flex':'none';
+  document.getElementById('register-form').style.display = tab==='register'?'flex':'none';
+  document.getElementById('page-auth').scrollTop = 0;
+}
+
+function doLogin(){
+  const user = document.getElementById('login-user').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  if(!user||!pass){showToast('Please fill all fields');return;}
+  const accounts = JSON.parse(localStorage.getItem('bm_accounts')||'{}');
+  if(!accounts[user]){showToast('Account not found. Register first!');return;}
+  if(accounts[user].password !== pass){showToast('Wrong password!');return;}
+  loginUser(accounts[user]);
+}
+
+function doRegister(){
+  const name = document.getElementById('reg-name').value.trim();
+  const user = document.getElementById('reg-user').value.trim();
+  const pass = document.getElementById('reg-pass').value;
+  const level = document.getElementById('reg-level').value;
+  if(!name||!user||!pass){showToast('Please fill all fields');return;}
+  if(user.length<3){showToast('Username must be 3+ characters');return;}
+  if(pass.length<4){showToast('Password must be 4+ characters');return;}
+  const accounts = JSON.parse(localStorage.getItem('bm_accounts')||'{}');
+  if(accounts[user]){showToast('Username taken! Try another.');return;}
+  const userData = {name,username:user,password:pass,level,joinDate:new Date().toLocaleDateString()};
+  accounts[user] = userData;
+  localStorage.setItem('bm_accounts',JSON.stringify(accounts));
+  showToast('Account created! Welcome to BODY MATRIX 🔥');
+  loginUser(userData);
+}
+
+function loginUser(userData){
+  currentUser = userData;
+  currentLevel = userData.level || 'Beginner';
+  currentPlanLevel = currentLevel;
+  // Save session FIRST before anything else
+  localStorage.setItem('bm_current_user', JSON.stringify(userData));
+  workoutLog = JSON.parse(localStorage.getItem(`bm_log_${userData.username}`)||'[]');
+  completedDays = JSON.parse(localStorage.getItem(`bm_plan_${userData.username}`)||'{}');
+  apiKey = localStorage.getItem('bm_api_key')||'';
+  // Show app
+  document.getElementById('page-auth').style.display='none';
+  document.getElementById('app').style.display='block';
+  document.getElementById('bottomNav').classList.add('visible');
+  try{ initApp(); } catch(e){ console.error('initApp error:', e); }
+}
+
+function doLogout(){
+  if(!confirm('Logout of BODY MATRIX?'))return;
+  currentUser = null;
+  localStorage.removeItem('bm_current_user');
+  document.getElementById('app').style.display='none';
+  document.getElementById('bottomNav').classList.remove('visible');
+  document.getElementById('page-auth').style.display='flex';
+  showToast('Logged out. See you next session! 👋');
+}
+
+// ── AUTO LOGIN ──
+(function(){
+  const saved = localStorage.getItem('bm_current_user');
+  if(saved){
+    try{
+      const userData = JSON.parse(saved);
+      if(userData && userData.username){
+        loginUser(userData);
+      }
+    } catch(e){
+      // Only clear if JSON is genuinely corrupt, not on runtime errors
+      console.warn('Auto-login parse error:', e);
+      localStorage.removeItem('bm_current_user');
+    }
+  }
+})();
+
+// ══════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════
+function initApp(){
+  updateGreeting();
+  // Sync level buttons
+  setLevel(currentLevel);
+  buildBodyGrid();
+  updateHomeStats();
+  updateTodayCard();
+  buildPlanDays();
+  renderPlanDay(0);
+  renderTracker();
+  updateProfile();
+  initAI();
+  if(apiKey) document.getElementById('apiKeyInput').value = apiKey;
+}
+
+function updateGreeting(){
+  const now = new Date();
+  const h = now.toLocaleString('en-US', {hour:'numeric', hour12:false, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone});
+  const hour = parseInt(h);
+  const greet = hour >= 5 && hour < 12 ? 'Good Morning,' :
+                hour >= 12 && hour < 17 ? 'Good Afternoon,' :
+                hour >= 17 && hour < 21 ? 'Good Evening,' : 'Good Night,';
+  document.getElementById('greeting').textContent = greet;
+}
+
+// ══════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════
+const PAGES = ['home','exercises','ex-detail','plan','tracker','ai','profile'];
+const NAV_PAGES = ['home','plan','tracker','ai','profile'];
+
+function navTo(page, opts={}){
+  fromPage = getCurrentPage();
+  PAGES.forEach(p=>{
+    const el = document.getElementById(`page-${p}`);
+    if(el) el.classList.toggle('active', p===page);
+  });
+  NAV_PAGES.forEach(p=>{
+    document.getElementById(`nav-${p}`)?.classList.toggle('active', p===page);
+  });
+  if(page==='tracker')renderTracker();
+  if(page==='profile')updateProfile();
+  if(page==='plan'){setPlanLevel(currentPlanLevel);}
+}
+
+function getCurrentPage(){
+  return PAGES.find(p=>document.getElementById(`page-${p}`)?.classList.contains('active'))||'home';
+}
+
+function navBack(){
+  navTo(fromPage==='ex-detail'?'exercises':fromPage);
+}
+
+// ══════════════════════════════════════════════
+//  LEVEL
+// ══════════════════════════════════════════════
+function setLevel(lvl){
+  currentLevel = lvl;
+  currentPlanLevel = lvl;
+  document.getElementById('lvl-beg').classList.toggle('active',lvl==='Beginner');
+  document.getElementById('lvl-int').classList.toggle('active',lvl==='Intermediate');
+  document.getElementById('lvl-adv').classList.toggle('active',lvl==='Advanced');
+  buildBodyGrid();
+}
+
+function setExLevel(lvl){
+  currentLevel = lvl;
+  document.getElementById('ex-lvl-beg').classList.toggle('active',lvl==='Beginner');
+  document.getElementById('ex-lvl-int').classList.toggle('active',lvl==='Intermediate');
+  document.getElementById('ex-lvl-adv').classList.toggle('active',lvl==='Advanced');
+  renderExList();
+}
+
+// ══════════════════════════════════════════════
+//  HOME — BODY GRID
+// ══════════════════════════════════════════════
+function buildBodyGrid(){
+  const grid = document.getElementById('bodyGrid');
+  grid.innerHTML = BODY_PARTS.map(bp=>{
+    const count = EXERCISES[bp.id]?.[currentLevel]?.length||0;
+    return `<div class="body-card" onclick="openBodyPart('${bp.id}')">
+      <img src="${bp.img}" alt="${bp.name}" onerror="this.style.background='${bp.color}22';this.style.display='block'">
+      <div class="body-card-overlay"></div>
+      <div class="body-card-label">
+        <div class="body-card-name">${bp.name}</div>
+        <div class="body-card-count">${count} exercises • ${currentLevel}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openBodyPart(id){
+  currentBodyPart = id;
+  fromPage = 'home';
+  const bp = BODY_PARTS.find(b=>b.id===id);
+  document.getElementById('ex-page-title').textContent = bp.name;
+  setExLevel(currentLevel);
+  navTo('exercises');
+}
+
+// ══════════════════════════════════════════════
+//  EXERCISE LIST
+// ══════════════════════════════════════════════
+function renderExList(){
+  const query = document.getElementById('exSearchInput').value.toLowerCase();
+  const exercises = EXERCISES[currentBodyPart]?.[currentLevel]||[];
+  const filtered = exercises.filter(e=>!query||e.name.toLowerCase().includes(query)||e.equip.toLowerCase().includes(query));
+  document.getElementById('ex-page-sub').textContent = `${filtered.length} exercise${filtered.length!==1?'s':''}`;
+
+  if(!filtered.length){
+    document.getElementById('exList').innerHTML = `<div class="no-results">No exercises found 🔍</div>`;
+    return;
+  }
+  document.getElementById('exList').innerHTML = filtered.map(e=>`
+    <div class="ex-card fade-in" onclick="openExercise('${e.id}','exercises')">
+      <img class="ex-card-img" src="${e.img}" alt="${e.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+      <div class="ex-card-img-fallback" style="background:var(--surface2);display:none;">${e.emoji}</div>
+      <div class="ex-card-body">
+        <div class="ex-card-name">${e.name}</div>
+        <div class="ex-card-tags">
+          <span class="tag tag-muscle">${currentBodyPart.toUpperCase()}</span>
+          <span class="tag ${currentLevel==='Beginner'?'tag-diff-b':'tag-diff-a'}">${currentLevel}</span>
+          <span class="tag tag-equip">${e.equip}</span>
+        </div>
+        <div class="ex-card-meta">⏱ ${e.duration}min &nbsp;•&nbsp; ${e.sets} sets × ${e.reps}</div>
+      </div>
+      <div class="ex-card-arrow">›</div>
+    </div>
+  `).join('');
+}
+
+// ══════════════════════════════════════════════
+//  EXERCISE DETAIL
+// ══════════════════════════════════════════════
+function openExercise(id, from='home'){
+  fromPage = from;
+  let ex = null;
+  for(const bp of Object.keys(EXERCISES)){
+    for(const lvl of ['Beginner','Intermediate','Advanced']){
+      const found = EXERCISES[bp][lvl]?.find(e=>e.id===id);
+      if(found){ex=found;break;}
+    }
+    if(ex)break;
+  }
+  if(!ex)return;
+  currentExercise = ex;
+  document.getElementById('ex-hero-img').src = ex.img;
+  document.getElementById('ex-hero-img').style.display='block';
+  document.getElementById('ex-hero-fb').style.display='none';
+  document.getElementById('ex-hero-fb').innerHTML = ex.emoji;
+  document.getElementById('ex-d-title').textContent = ex.name;
+  document.getElementById('ex-d-tags').innerHTML = `<span class="tag tag-equip">${ex.equip}</span><span class="tag ${currentLevel==='Beginner'?'tag-diff-b':currentLevel==='Intermediate'?'tag-diff-i':'tag-diff-a'}">${currentLevel}</span>`;
+  document.getElementById('ex-d-sets').innerHTML = `<div class="set-box"><div class="set-val">${ex.sets}</div><div class="set-lbl">Sets</div></div><div class="set-box"><div class="set-val" style="font-size:1.2rem;color:var(--cyan)">${ex.reps}</div><div class="set-lbl">Reps</div></div><div class="set-box"><div class="set-val" style="font-size:1.2rem;color:var(--orange)">${ex.rest}</div><div class="set-lbl">Rest</div></div>`;
+  document.getElementById('ex-d-muscles').innerHTML = (ex.muscles||[]).map(m=>`<span class="muscle-tag">${m}</span>`).join('');
+  document.getElementById('ex-d-steps').innerHTML = (ex.steps||[]).map((s,i)=>`<div class="step-item"><div class="step-num">${i+1}</div><div class="step-text">${s}</div></div>`).join('');
+  document.getElementById('ex-d-tip').innerHTML = `<div class="tip-box-title">💡 NK TIP</div><p>${ex.tip}</p>`;
+  const vid = VIDEOS[ex.id];
+  const wrap = document.getElementById('videoFrameWrap');
+  if(vid){
+    wrap.setAttribute('data-vid', vid);
+    wrap.innerHTML = `<div class="video-thumb" onclick="loadVideo()"><img src="https://img.youtube.com/vi/${vid}/hqdefault.jpg" alt="demo"><div class="play-btn">▶</div></div>`;
+  } else {
+    wrap.removeAttribute('data-vid');
+    wrap.innerHTML = `<div class="no-video">${ex.emoji}<br><br>Search YouTube for "${ex.name}" demo</div>`;
+  }
+  switchVideoTab('video');
+  navTo('ex-detail');
+}
+
+function switchVideoTab(tab){
+  document.getElementById('vt-video').classList.toggle('active', tab==='video');
+  document.getElementById('vt-steps').classList.toggle('active', tab==='steps');
+  document.getElementById('video-panel').style.display = tab==='video'?'block':'none';
+  document.getElementById('steps-panel').style.display = tab==='steps'?'block':'none';
+}
+
+function loadVideo(){
+  const wrap = document.getElementById('videoFrameWrap');
+  const vid = wrap.getAttribute('data-vid');
+  if(!vid)return;
+  wrap.innerHTML = `<iframe src="https://www.youtube.com/embed/${vid}?autoplay=1&rel=0&modestbranding=1" allowfullscreen allow="autoplay"></iframe>`;
+}
+
+function logCurrentExercise(){
+  if(!currentExercise)return;
+  const entry = {
+    id:currentExercise.id, name:currentExercise.name,
+    bodyPart:currentBodyPart, level:currentLevel,
+    emoji:currentExercise.emoji, duration:currentExercise.duration,
+    date:new Date().toLocaleDateString(), timestamp:Date.now()
+  };
+  workoutLog.unshift(entry);
+  saveLog();
+  updateHomeStats();
+  showToast(`✅ ${currentExercise.name} logged!`);
+  document.getElementById('ex-log-btn').textContent = '✅ Logged!';
+  document.getElementById('ex-log-btn').style.background = 'var(--surface2)';
+  document.getElementById('ex-log-btn').style.color = 'var(--cyan)';
+  setTimeout(()=>{
+    document.getElementById('ex-log-btn').textContent = '✅ Log This Workout';
+    document.getElementById('ex-log-btn').style.background = 'var(--accent)';
+    document.getElementById('ex-log-btn').style.color = '#000';
+  }, 2000);
+}
+
+// ══════════════════════════════════════════════
+//  5-DAY PLAN
+// ══════════════════════════════════════════════
+function setPlanLevel(lvl){
+  currentPlanLevel = lvl;
+  document.getElementById('plan-lvl-beg').classList.toggle('active',lvl==='Beginner');
+  document.getElementById('plan-lvl-int').classList.toggle('active',lvl==='Intermediate');
+  document.getElementById('plan-lvl-adv').classList.toggle('active',lvl==='Advanced');
+  document.getElementById('plan-level-label').textContent = `${lvl} Program`;
+  buildPlanDays();
+  renderPlanDay(currentPlanDay);
+}
+
+function buildPlanDays(){
+  const plan = FIVE_DAY_PLAN[currentPlanLevel];
+  const container = document.getElementById('planDays');
+  container.innerHTML = plan.map((d,i)=>`
+    <div class="day-pill ${i===currentPlanDay?'active':''}" onclick="selectPlanDay(${i})">
+      <div class="day-pill-name">Day ${d.day}</div>
+      <div class="day-pill-focus">${d.dayName}</div>
+    </div>
+  `).join('');
+}
+
+function selectPlanDay(i){
+  currentPlanDay = i;
+  buildPlanDays();
+  renderPlanDay(i);
+}
+
+function renderPlanDay(i){
+  const plan = FIVE_DAY_PLAN[currentPlanLevel];
+  const day = plan[i];
+  if(!day)return;
+  document.getElementById('plan-day-title').textContent = `${day.emoji} DAY ${day.day} — ${day.name}`;
+  document.getElementById('plan-day-meta').textContent = `${day.exercises.length} exercises • ~${day.duration} min`;
+
+  // Check if this day is completed
+  const dayKey = `${currentPlanLevel}_day${day.day}`;
+  const isDone = completedDays[dayKey];
+  const btn = document.getElementById('planCompleteBtn');
+  btn.textContent = isDone ? '✅ Day Completed!' : '✅ Mark Day Complete';
+  btn.className = `plan-complete-btn${isDone?' done':''}`;
+
+  // Render exercises
+  const container = document.getElementById('planExList');
+  container.innerHTML = day.exercises.map((pe,idx)=>{
+    const ex = findExById(pe.ref);
+    if(!ex)return '';
+    return `<div class="plan-ex-card" onclick="openExercise('${ex.id}','plan')">
+      <img class="plan-ex-img" src="${ex.img}" alt="${ex.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+      <div class="plan-ex-img-fallback" style="background:var(--surface2);display:none;">${ex.emoji}</div>
+      <div class="plan-ex-body">
+        <div class="plan-ex-name">${idx+1}. ${ex.name}</div>
+        <div class="plan-ex-row">
+          <span class="plan-ex-sets">${pe.sets}</span>
+          <span class="plan-ex-muscle">${pe.note}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function completePlanDay(){
+  const plan = FIVE_DAY_PLAN[currentPlanLevel];
+  const day = plan[currentPlanDay];
+  const dayKey = `${currentPlanLevel}_day${day.day}`;
+
+  if(completedDays[dayKey]){
+    delete completedDays[dayKey];
+    showToast('Day unmarked');
+  } else {
+    completedDays[dayKey] = new Date().toLocaleDateString();
+    // Auto-log all exercises for the day
+    day.exercises.forEach(pe=>{
+      const ex = findExById(pe.ref);
+      if(!ex)return;
+      workoutLog.unshift({
+        id:ex.id, name:ex.name, bodyPart:'plan', level:currentPlanLevel,
+        emoji:ex.emoji, duration:ex.duration,
+        date:new Date().toLocaleDateString(), timestamp:Date.now()
+      });
+    });
+    saveLog();
+    updateHomeStats();
+    showToast(`🔥 Day ${day.day} Complete! Great work!`);
+  }
+  localStorage.setItem(`bm_plan_${currentUser.username}`, JSON.stringify(completedDays));
+  renderPlanDay(currentPlanDay);
+}
+
+function findExById(id){
+  for(const bp of Object.keys(EXERCISES)){
+    for(const lvl of ['Beginner','Advanced']){
+      const found = EXERCISES[bp][lvl]?.find(e=>e.id===id);
+      if(found)return found;
+    }
+  }
+  return null;
+}
+
+// ══════════════════════════════════════════════
+//  HOME STATS
+// ══════════════════════════════════════════════
+function updateHomeStats(){
+  const streak = calcStreak();
+  const total = workoutLog.length;
+  const week = workoutLog.filter(e=>(Date.now()-e.timestamp)<7*86400000).length;
+  document.getElementById('hs-streak').textContent = streak;
+  document.getElementById('hs-total').textContent = total;
+  document.getElementById('hs-week').textContent = week;
+}
+
+function updateTodayCard(){
+  const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const dayIdx = new Date().getDay();
+  const planDayIdx = [1,2,3,4,0,5,6][dayIdx];
+  const plan = FIVE_DAY_PLAN[currentPlanLevel];
+  const todayPlan = plan[Math.min(planDayIdx,plan.length-1)];
+  if(!todayPlan)return;
+  document.getElementById('today-day-label').textContent = `DAY ${todayPlan.day} — ${todayPlan.dayName.toUpperCase()}`;
+  document.getElementById('today-plan-name').textContent = `${todayPlan.emoji} ${todayPlan.name}`;
+  document.getElementById('today-meta').textContent = `${todayPlan.exercises.length} exercises • ~${todayPlan.duration} min • Tap to start`;
+  // Set photo from first exercise of today's plan
+  const firstRef = todayPlan.exercises[0]?.ref;
+  const firstEx = firstRef ? findExById(firstRef) : null;
+  const imgEl = document.getElementById('today-card-img');
+  const fbEl  = document.getElementById('today-card-fb');
+  if(firstEx?.img){
+    imgEl.src = firstEx.img;
+    imgEl.style.display = 'block';
+    fbEl.style.display = 'none';
+    fbEl.textContent = firstEx.emoji || '💪';
+  } else {
+    imgEl.style.display = 'none';
+    fbEl.style.display = 'flex';
+    fbEl.textContent = todayPlan.emoji || '💪';
+  }
+}
+
+// ══════════════════════════════════════════════
+//  TRACKER
+// ══════════════════════════════════════════════
+function renderTracker(){
+  const streak = calcStreak();
+  const total = workoutLog.length;
+  const week = workoutLog.filter(e=>(Date.now()-e.timestamp)<7*86400000).length;
+  const mins = workoutLog.reduce((a,e)=>a+(e.duration||0),0);
+  const bodyCount = {};
+  workoutLog.forEach(e=>bodyCount[e.bodyPart]=(bodyCount[e.bodyPart]||0)+1);
+  const topBody = Object.entries(bodyCount).sort((a,b)=>b[1]-a[1])[0];
+
+  document.getElementById('t-total').textContent = total;
+  document.getElementById('t-week').textContent = week;
+  document.getElementById('t-mins').textContent = mins;
+  document.getElementById('t-body').textContent = topBody?topBody[0].substring(0,3).toUpperCase():'—';
+  document.getElementById('t-streak').textContent = streak;
+  document.getElementById('t-best').textContent = Math.max(streak, parseInt(localStorage.getItem(`bm_best_${currentUser?.username}`)||'0'));
+  if(streak > 0) localStorage.setItem(`bm_best_${currentUser?.username}`, Math.max(streak, parseInt(localStorage.getItem(`bm_best_${currentUser?.username}`)||'0')));
+
+  // Week chart
+  const DAYS_SHORT = ['S','M','T','W','T','F','S'];
+  const today = new Date().getDay();
+  const weekBars = document.getElementById('weekBars');
+  weekBars.innerHTML = Array.from({length:7},(_, i)=>{
+    const d = new Date(); d.setDate(d.getDate()-(today-i+7)%7);
+    const dStr = d.toLocaleDateString();
+    const count = workoutLog.filter(e=>e.date===dStr).length;
+    const h = Math.min(count*20, 60);
+    const isToday = i===today;
+    return `<div class="week-bar-wrap">
+      <div class="week-bar ${count>0?'filled':''}" style="height:${Math.max(h,4)}px;${isToday?'border:1px solid var(--accent);':''}"></div>
+      <div class="week-day-lbl" style="${isToday?'color:var(--accent);':''}">${DAYS_SHORT[i]}</div>
+    </div>`;
+  }).join('');
+
+  // Log list
+  const logEl = document.getElementById('logList');
+  const empty = workoutLog.length===0;
+  if(empty){
+    logEl.innerHTML = `<div class="empty-log"><div class="empty-log-icon">📋</div><p>No workouts logged yet.<br>Complete exercises to see your history here!</p></div>`;
+    return;
+  }
+  logEl.innerHTML = workoutLog.slice(0,20).map((e,i)=>`
+    <div class="log-item">
+      <div class="log-item-icon" style="background:var(--surface2);">${e.emoji||'💪'}</div>
+      <div>
+        <div class="log-item-name">${e.name}</div>
+        <div class="log-item-meta">${e.level||'—'} • ${e.duration||0} min</div>
+      </div>
+      <div class="log-item-right">
+        <div class="log-item-date">${e.date}</div>
+        <div class="log-item-badge">✅ Done</div>
+      </div>
+      <button class="log-del" onclick="deleteLog(${i})">✕</button>
+    </div>
+  `).join('');
+}
+
+function deleteLog(i){
+  workoutLog.splice(i,1);
+  saveLog();
+  renderTracker();
+  updateHomeStats();
+}
+
+function clearAllLogs(){
+  if(!confirm('Clear all workout history?'))return;
+  workoutLog = [];
+  saveLog();
+  renderTracker();
+  updateHomeStats();
+  showToast('History cleared');
+}
+
+function saveLog(){
+  localStorage.setItem(`bm_log_${currentUser.username}`, JSON.stringify(workoutLog));
+}
+
+function calcStreak(){
+  if(!workoutLog.length)return 0;
+  const dates = [...new Set(workoutLog.map(e=>e.date))].sort().reverse();
+  let streak=0, check=new Date();
+  for(const d of dates){
+    const date=new Date(d);
+    const diff=Math.floor((check-date)/86400000);
+    if(diff<=1){streak++;check=date;}else break;
+  }
+  return streak;
+}
+
+// ══════════════════════════════════════════════
+//  AI TRAINER
+// ══════════════════════════════════════════════
+const AI_FALLBACK = {
+  workout:['Here\'s a great plan for you:\n\n**Day 1:** Chest + Triceps\n**Day 2:** Back + Biceps\n**Day 3:** Legs\n**Day 4:** Shoulders + Abs\n**Day 5:** Arms + Core\n\nStart with compound movements, finish with isolation. Rest 1-2 days on weekends. Consistency is everything! 💪'],
+  muscle:['To build muscle:\n\n🥩 **Protein:** 1.6–2.2g per kg bodyweight\n🍚 **Carbs:** Your primary energy source\n🥑 **Fats:** 0.8–1g per kg\n💧 **Water:** 3–4 litres daily\n\nEat in a slight caloric surplus (200–300 calories). Meal timing matters less than total intake!'],
+  fat:['For fat loss:\n\n🔥 **Caloric deficit:** 300–500 calories below maintenance\n💪 **Keep lifting:** Preserve muscle mass\n🏃 **Cardio:** 3–4x per week, 30–45 min\n🌙 **Sleep:** 7–9 hours — crucial for fat loss\n\nDon\'t crash diet — lose 0.5kg/week for sustainable results!'],
+  beginner:['Best beginner exercises:\n\n1. **Push-ups** — Chest & triceps\n2. **Goblet Squat** — Legs & glutes\n3. **Dumbbell Row** — Back & biceps\n4. **Plank** — Core stability\n5. **Shoulder Press** — Shoulders\n\nMaster these 5 movements before anything else. Form > Weight. 🌱'],
+  recover:['Recovery tips:\n\n😴 **Sleep 8 hours** — muscle grows during sleep\n🧊 **Cold shower** — reduces inflammation\n🧘 **Stretch daily** — 10 min morning routine\n💧 **Hydrate** — drink water constantly\n🥗 **Nutrition** — protein within 30 min post-workout\n\nRecovery IS training! 💪'],
+  motivate:['LET\'S GO! 🔥\n\n"The pain you feel today will be the strength you feel tomorrow."\n\nYou already took the hardest step — showing up. Now:\n\n⚡ Put on your playlist\n⚡ Start with just one exercise\n⚡ Remember WHY you started\n\nNK believes in you. Let\'s FORGE it! 💪🔥'],
+};
+
+function initAI(){
+  if(aiMessages.length===0){
+    aiMessages = [{
+      role:'assistant',
+      content:`Hey ${currentUser?.name||'Champion'}! 💪 I'm your AI Trainer, powered by Claude.\n\nI'm here to help with:\n• Workout plans\n• Nutrition advice\n• Exercise form tips\n• Motivation\n\nAdd your API key in Profile to unlock full AI. Or use quick buttons above! 🚀`,
+      time: new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})
+    }];
+  }
+  renderAIMessages();
+}
+
+function renderAIMessages(){
+  const container = document.getElementById('aiMessages');
+  container.innerHTML = aiMessages.map(m=>`
+    <div class="msg msg-${m.role}">
+      <div class="msg-bubble">${m.content.replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')}</div>
+      <div class="msg-time">${m.time}</div>
+    </div>
+  `).join('');
+  container.scrollTop = container.scrollHeight;
+}
+
+function sendQuick(text){
+  document.getElementById('aiInput').value = text;
+  sendAI();
+}
+
+async function sendAI(){
+  const input = document.getElementById('aiInput');
+  const text = input.value.trim();
+  if(!text)return;
+  input.value = '';
+
+  const time = new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  aiMessages.push({role:'user',content:text,time});
+  renderAIMessages();
+
+  // Show typing indicator
+  const container = document.getElementById('aiMessages');
+  const typingEl = document.createElement('div');
+  typingEl.className = 'msg msg-ai';
+  typingEl.id = 'typing-indicator';
+  typingEl.innerHTML = `<div class="msg-bubble"><div class="typing"><span></span><span></span><span></span></div></div>`;
+  container.appendChild(typingEl);
+  container.scrollTop = container.scrollHeight;
+
+  let response = '';
+
+  // Try API if key exists
+  if(apiKey){
+    try{
+      const r = await fetch('https://api.anthropic.com/v1/messages',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+        body:JSON.stringify({
+          model:'claude-sonnet-4-20250514',
+          max_tokens:600,
+          system:`You are an expert personal trainer and fitness coach named BODY MATRIX AI by NK. Give concise, motivating, practical fitness advice. Use emojis sparingly. The user's fitness level is ${currentLevel}. Keep responses under 150 words. Format with bullet points when listing. Sign off with "— NK BODY MATRIX AI 💪" only occasionally.`,
+          messages:aiMessages.filter(m=>m.role!=='system').map(m=>({role:m.role,content:m.content}))
+        })
+      });
+      const data = await r.json();
+      response = data.content?.[0]?.text || '';
+    }catch(e){response='';}
+  }
+
+  // Fallback responses
+  if(!response){
+    const q = text.toLowerCase();
+    if(q.includes('plan')||q.includes('workout')) response = AI_FALLBACK.workout[0];
+    else if(q.includes('eat')||q.includes('nutrition')||q.includes('muscle')) response = AI_FALLBACK.muscle[0];
+    else if(q.includes('fat')||q.includes('lose')||q.includes('weight')) response = AI_FALLBACK.fat[0];
+    else if(q.includes('beginner')||q.includes('start')) response = AI_FALLBACK.beginner[0];
+    else if(q.includes('recover')||q.includes('sore')||q.includes('rest')) response = AI_FALLBACK.recover[0];
+    else if(q.includes('motiv')||q.includes('lazy')) response = AI_FALLBACK.motivate[0];
+    else response = `Great question! 💪\n\nAs your ${currentLevel} trainer, here's my advice:\n\nFocus on consistency above all else. Train 4–5 days a week, eat enough protein (1.8g/kg bodyweight), sleep 8 hours, and stay patient.\n\nAdd your API key in Profile settings to unlock full AI-powered responses from Claude! 🤖\n\n— NK BODY MATRIX AI`;
+  }
+
+  // Remove typing
+  document.getElementById('typing-indicator')?.remove();
+  aiMessages.push({role:'assistant',content:response,time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})});
+  renderAIMessages();
+}
+
+// ══════════════════════════════════════════════
+//  PROFILE
+// ══════════════════════════════════════════════
+function updateProfile(){
+  if(!currentUser)return;
+  document.getElementById('profileName').textContent = currentUser.name?.toUpperCase()||'USER';
+  document.getElementById('profileLevel').textContent = currentUser.level||'Beginner';
+  document.getElementById('profile-username').textContent = `@${currentUser.username}`;
+  document.getElementById('profile-level-sub').textContent = currentUser.level||'Beginner';
+  document.getElementById('profile-total').textContent = `${workoutLog.length} sessions logged`;
+  document.getElementById('profile-streak').textContent = `${calcStreak()} days`;
+  document.getElementById('profileAvatar').textContent = currentUser.level==='Advanced'?'🔥':currentUser.level==='Intermediate'?'⚡':'💪';
+}
+
+function toggleLevelProfile(){
+  const levels = ['Beginner','Intermediate','Advanced'];
+  const idx = levels.indexOf(currentUser.level||'Beginner');
+  const newLevel = levels[(idx+1)%3];
+  currentUser.level = newLevel;
+  currentLevel = newLevel;
+  currentPlanLevel = newLevel;
+  const accounts = JSON.parse(localStorage.getItem('bm_accounts')||'{}');
+  if(accounts[currentUser.username]){accounts[currentUser.username].level=newLevel;}
+  localStorage.setItem('bm_accounts',JSON.stringify(accounts));
+  localStorage.setItem('bm_current_user',JSON.stringify(currentUser));
+  updateProfile();
+  buildBodyGrid();
+  showToast(`Level changed to ${newLevel} 🎯`);
+}
+
+function saveAPIKey(){
+  apiKey = document.getElementById('apiKeyInput').value.trim();
+  localStorage.setItem('bm_api_key', apiKey);
+  showToast(apiKey?'API Key saved! AI Trainer unlocked 🤖':'API Key cleared');
+}
+
+// ══════════════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════════════
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ══════════════════════════════════════════════
+//  PWA
+// ══════════════════════════════════════════════
+if('serviceWorker' in navigator){
+  const sw=`const C='body-matrix-nk-v1';self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request))));`;
+  const blob=new Blob([sw],{type:'application/javascript'});
+  navigator.serviceWorker.register(URL.createObjectURL(blob));
+}
+// ── CREATOR PANEL ──
+let creatorTaps = 0, creatorTimer = null;
+function creatorTap(){
+  creatorTaps++;
+  clearTimeout(creatorTimer);
+  creatorTimer = setTimeout(()=>{ creatorTaps=0; }, 2000);
+  if(creatorTaps >= 5){
+    creatorTaps = 0;
+    const pin = prompt('🔐 Creator PIN:');
+    if(pin === 'NK2025'){
+      document.getElementById('creator-panel').style.display='block';
+      refreshCreatorPanel();
+      showToast('👑 Creator Mode Unlocked');
+    } else if(pin !== null){
+      showToast('❌ Wrong PIN');
+    }
+  }
+}
+
+function refreshCreatorPanel(){
+  const accounts = JSON.parse(localStorage.getItem('bm_accounts')||'{}');
+  const list = document.getElementById('creator-user-list');
+  const users = Object.values(accounts);
+  if(users.length === 0){
+    list.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:16px;font-size:.82rem;">No registered accounts yet.</div>';
+    return;
+  }
+  list.innerHTML = users.map((u, i) => {
+    const logs = JSON.parse(localStorage.getItem(`bm_log_${u.username}`)||'[]');
+    const isCurrentUser = currentUser?.username === u.username;
+    return `
+    <div class="creator-user-card">
+      <div class="creator-user-name">
+        ${u.name || '—'}
+        ${isCurrentUser ? '<span>YOU</span>' : ''}
+        <span style="background:var(--surface3);color:var(--text-dim);">#${i+1}</span>
+      </div>
+      <div class="creator-field">
+        <span class="creator-field-key">Username</span>
+        <span class="creator-field-val">@${u.username}</span>
+      </div>
+      <div class="creator-field">
+        <span class="creator-field-key">Password</span>
+        <span class="creator-field-val creator-pass">${u.password}</span>
+      </div>
+      <div class="creator-field">
+        <span class="creator-field-key">Level</span>
+        <span class="creator-field-val">${u.level || 'Beginner'}</span>
+      </div>
+      <div class="creator-field">
+        <span class="creator-field-key">Joined</span>
+        <span class="creator-field-val">${u.joinDate || '—'}</span>
+      </div>
+      <div class="creator-field">
+        <span class="creator-field-key">Workouts</span>
+        <span class="creator-field-val" style="color:var(--accent);">${logs.length} sessions</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function clearAllAccounts(){
+  if(!confirm('⚠️ DELETE ALL accounts? This cannot be undone.')) return;
+  if(!confirm('Are you absolutely sure? ALL user data will be lost.')) return;
+  localStorage.clear();
+  showToast('All data cleared. Reloading...');
+  setTimeout(()=>location.reload(), 1500);
+}
+
+</script>
+</body>
+</html>
